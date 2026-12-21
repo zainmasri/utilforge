@@ -4,7 +4,7 @@
     <title>UtilForge — Developer Utilities, Cloud Cost Calculators &amp; MCP Marketplace</title>
     <link>https://getutilforge.com/</link>
     <description>Zero-Server Client-Side Data &amp; File Utilities</description>
-    <lastBuildDate>Fri, 06 Nov 2026 05:14:36 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 17:22:27 GMT</lastBuildDate>
     <item>
       <title>JSON ↔ CSV Converter &amp; Nested Flattener</title>
       <link>https://getutilforge.com/json-to-csv/</link>
@@ -318,6 +318,18 @@
       <description>Free data warehouse cost calculator. Compare monthly analytics bills across Snowflake, Google BigQuery, Databricks SQL, and DuckDB serverless local engines.</description>
     </item>
     <item>
+      <title>Kubernetes Cluster Cost Calculator (AWS EKS vs GKE vs AKS vs DigitalOcean vs Hetzner)</title>
+      <link>https://getutilforge.com/kubernetes-cluster-cost-calculator/</link>
+      <guid>https://getutilforge.com/kubernetes-cluster-cost-calculator/</guid>
+      <description>Free Kubernetes cluster cost calculator. Compare monthly EKS, GKE, AKS, DigitalOcean Kubernetes, and Hetzner K3s bills including NAT Gateway and control-plane fees.</description>
+    </item>
+    <item>
+      <title>Observability, APM &amp; Log Ingestion Cost Calculator (Datadog vs New Relic vs Grafana Cloud vs ClickHouse)</title>
+      <link>https://getutilforge.com/observability-log-cost-calculator/</link>
+      <guid>https://getutilforge.com/observability-log-cost-calculator/</guid>
+      <description>Free observability and log ingestion cost calculator. Compare Datadog, New Relic, Grafana Cloud, and OpenTelemetry + ClickHouse pricing for hosts, logs, and custom metrics.</description>
+    </item>
+    <item>
       <title>ShipStack Pro — Next.js 15 + Stripe + Supabase AI SaaS Boilerplate ($199 Lifetime)</title>
       <link>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</link>
       <guid>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</guid>
@@ -478,6 +490,18 @@
       <link>https://getutilforge.com/marketplace/multi-cloud-finops-egress-auditor-mcp/</link>
       <guid>https://getutilforge.com/marketplace/multi-cloud-finops-egress-auditor-mcp/</guid>
       <description>Instantly query multi-cloud egress spikes across AWS, GCP, and Azure directly inside your AI coding assistant. Pinpoint uncompressed assets, cross-AZ transfers, and misrouted storage endpoints.</description>
+    </item>
+    <item>
+      <title>KubeFinOps MCP — EKS/GKE/AKS Idle Node, NAT Gateway &amp; Spot Savings Auditor ($49 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/k8s-finops-autoscaler-mcp/</link>
+      <guid>https://getutilforge.com/marketplace/k8s-finops-autoscaler-mcp/</guid>
+      <description>Connects read-only to your Kubernetes cluster metrics and cloud billing APIs to detect right-sizing targets, generate Karpenter Spot NodePools, and cut monthly cluster waste.</description>
+    </item>
+    <item>
+      <title>OTel + ClickHouse Observability Kit — Replace Datadog Bills at 90% Lower Cost ($79 Lifetime)</title>
+      <link>https://getutilforge.com/marketplace/opentelemetry-clickhouse-observability-kit/</link>
+      <guid>https://getutilforge.com/marketplace/opentelemetry-clickhouse-observability-kit/</guid>
+      <description>Drop-in OpenTelemetry Collector pipelines, ZSTD-compressed ClickHouse schemas, and prebuilt Grafana SRE dashboards to eliminate per-host APM &amp; log-indexing overages.</description>
     </item>
   </channel>
 </rss>

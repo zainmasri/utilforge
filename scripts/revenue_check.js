@@ -331,6 +331,7 @@ async function runRevenueAudit() {
         adImpressionsFilled: todayFilledImpressions,
         adsenseClicks: adsenseApi.today.clicks,
         affiliateClicks: telemetry.today?.affiliateClicks || 0,
+        paypalClicks: telemetry.today?.paypalClicks || 0,
         estAdsenseRevenueUsd: todayAdsenseRev,
         estAffiliateRevenueUsd: 0,
         totalRevenueUsd: todayAdsenseRev,
@@ -340,6 +341,8 @@ async function runRevenueAudit() {
         adImpressionsFilled: allTimeFilledImpressions,
         adsenseClicks: adsenseApi.allTime.clicks,
         affiliateClicks: telemetry.allTime?.affiliateClicks || 0,
+        paypalClicks: telemetry.allTime?.paypalClicks || 0,
+        orderLeadsCount: telemetry.orderLeadsCount || 0,
         estAdsenseRevenueUsd: allTimeAdsenseRev,
         estAffiliateRevenueUsd: 0,
         totalRevenueUsd: allTimeAdsenseRev,
@@ -389,6 +392,7 @@ async function runRevenueAudit() {
   console.log(`   - Filled Ad Impressions:  ${report.revenueMetrics.today.adImpressionsFilled}`);
   console.log(`   - AdSense Ad Clicks:      ${report.revenueMetrics.today.adsenseClicks}`);
   console.log(`   - Outbound Partner Clicks:${report.revenueMetrics.today.affiliateClicks}`);
+  console.log(`   - PayPal Checkout Clicks: ${report.revenueMetrics.today.paypalClicks} today (${report.revenueMetrics.allTime.paypalClicks} all-time) | Order Leads: ${report.revenueMetrics.allTime.orderLeadsCount}`);
   console.log(
     `   - Verified AdSense Rev:   $${report.revenueMetrics.today.estAdsenseRevenueUsd.toFixed(2)}`
   );

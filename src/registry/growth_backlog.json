@@ -169,6 +169,30 @@
       "estRpmUsd": "$72 – $135",
       "status": "deployed",
       "deployedDate": "2026-11-06"
+    },
+    {
+      "id": "kubernetes-cluster-cost-calculator",
+      "slug": "kubernetes-cluster-cost-calculator",
+      "name": "Kubernetes Cluster Cost Calculator (AWS EKS vs GKE vs AKS vs DigitalOcean vs Hetzner)",
+      "shortName": "Kubernetes Cluster Cost Calc",
+      "category": "DevOps & Cloud",
+      "engine": "k8sClusterCostEngine",
+      "estMonthlySearches": "124,000",
+      "estRpmUsd": "$58 – $98",
+      "status": "deployed",
+      "deployedDate": "2026-12-21"
+    },
+    {
+      "id": "observability-log-cost-calculator",
+      "slug": "observability-log-cost-calculator",
+      "name": "Observability, APM & Log Ingestion Cost Calculator (Datadog vs New Relic vs Grafana Cloud vs ClickHouse)",
+      "shortName": "Observability & Log Cost Calc",
+      "category": "DevOps & Cloud",
+      "engine": "observabilityCostEngine",
+      "estMonthlySearches": "94,000",
+      "estRpmUsd": "$65 – $125",
+      "status": "deployed",
+      "deployedDate": "2026-12-21"
     }
   ]
 }

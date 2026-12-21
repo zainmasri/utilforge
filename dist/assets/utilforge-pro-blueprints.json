@@ -1,6 +1,6 @@
 {
   "bundleName": "UtilForge Pro MCP, SaaS Boilerplate & FinOps Blueprint Pack",
-  "generatedAt": "2026-11-06T05:14:36.043Z",
+  "generatedAt": "2026-12-21T17:22:27.415Z",
   "repositoryUrl": "https://github.com/zainmasri/utilforge",
   "supportEmail": "zainmasri123@gmail.com",
   "items": [
@@ -340,6 +340,30 @@
         "Provides actionable Terraform snippets to route outbound traffic through Cloudflare Workers & R2"
       ],
       "blueprint": "{\n  \"mcpServers\": {\n    \"multicloud-finops-egress\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-multicloud-finops\"\n      ],\n      \"env\": {\n        \"AWS_REGION\": \"us-east-1\",\n        \"GCP_PROJECT\": \"production-analytics\",\n        \"AZURE_SUBSCRIPTION_ID\": \"sub-xxx-yyy\"\n      }\n    }\n  }\n}"
+    },
+    {
+      "slug": "k8s-finops-autoscaler-mcp",
+      "name": "KubeFinOps MCP — EKS/GKE/AKS Idle Node, NAT Gateway & Spot Savings Auditor",
+      "category": "MCP Servers & Agent Skills",
+      "stack": "TypeScript • MCP SDK • Kubernetes Metrics API • Karpenter",
+      "features": [
+        "Identifies pods with >65% unused CPU/RAM requests and emits exact vertical resize patches",
+        "Detects expensive cross-AZ pod traffic and NAT Gateway egress bottlenecks automatically",
+        "Generates production Karpenter & GKE Spot node-pool manifests with zero-downtime PDB rules"
+      ],
+      "blueprint": "{\n  \"mcpServers\": {\n    \"kubefinops-auditor\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-kubefinops\"\n      ],\n      \"env\": {\n        \"KUBECONFIG\": \"~/.kube/prod-readonly\",\n        \"CLOUD_PROVIDER\": \"aws-eks\"\n      }\n    }\n  }\n}"
+    },
+    {
+      "slug": "opentelemetry-clickhouse-observability-kit",
+      "name": "OTel + ClickHouse Observability Kit — Replace Datadog Bills at 90% Lower Cost",
+      "category": "SaaS Boilerplates",
+      "stack": "OpenTelemetry Collector • ClickHouse • Grafana • Docker / Terraform",
+      "features": [
+        "Pre-tuned ClickHouse table DDLs with 10x log compression and automatic TTL retention policies",
+        "OpenTelemetry Collector configs with PII redaction, tail-based sampling, and healthcheck filtering",
+        "Terraform + Docker Compose stacks for DigitalOcean, Hetzner, or AWS deployment"
+      ],
+      "blueprint": "{\n  \"otelCollector\": \"otel/opentelemetry-collector-contrib:latest\",\n  \"storageEngine\": \"ClickHouse 24.x (ZSTD_19 + 30d TTL)\",\n  \"dashboards\": [\n    \"HTTP Latency & p99\",\n    \"K8s Pod Saturation\",\n    \"Structured Log Explorer\"\n  ],\n  \"estimatedCostSavingsPct\": 88\n}"
     }
   ]
 }

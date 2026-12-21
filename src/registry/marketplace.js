@@ -1112,4 +1112,86 @@ export const MARKETPLACE_ITEMS = [
       2
     ),
   },
+  {
+    id: 'k8s-finops-autoscaler-mcp',
+    slug: 'k8s-finops-autoscaler-mcp',
+    name: 'KubeFinOps MCP — EKS/GKE/AKS Idle Node, NAT Gateway & Spot Savings Auditor',
+    shortName: 'KubeFinOps Auditor MCP',
+    category: 'MCP Servers & Agent Skills',
+    stack: 'TypeScript • MCP SDK • Kubernetes Metrics API • Karpenter',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'K8S FINOPS • Cut Cluster Spend 45%',
+    rating: 4.9,
+    reviewsCount: 64,
+    hoursSaved: 52,
+    primaryKeyword: 'kubernetes finops cost optimization mcp server eks',
+    headline: 'Audit Idle Kubernetes Pods, NAT Gateways & Overprovisioned EKS/GKE Nodes Inside Claude & Cursor',
+    subtitle:
+      'Connects read-only to your Kubernetes cluster metrics and cloud billing APIs to detect right-sizing targets, generate Karpenter Spot NodePools, and cut monthly cluster waste.',
+    checkoutBaseUrl: '/go/digitalocean-cloud/',
+    features: [
+      'Identifies pods with >65% unused CPU/RAM requests and emits exact vertical resize patches',
+      'Detects expensive cross-AZ pod traffic and NAT Gateway egress bottlenecks automatically',
+      'Generates production Karpenter & GKE Spot node-pool manifests with zero-downtime PDB rules',
+    ],
+    previewType: 'mcp',
+    previewSnippet: JSON.stringify(
+      {
+        mcpServers: {
+          'kubefinops-auditor': {
+            command: 'npx',
+            args: ['-y', '@utilforge/mcp-kubefinops'],
+            env: {
+              KUBECONFIG: '~/.kube/prod-readonly',
+              CLOUD_PROVIDER: 'aws-eks',
+            },
+          },
+        },
+      },
+      null,
+      2
+    ),
+  },
+  {
+    id: 'opentelemetry-clickhouse-observability-kit',
+    slug: 'opentelemetry-clickhouse-observability-kit',
+    name: 'OTel + ClickHouse Observability Kit — Replace Datadog Bills at 90% Lower Cost',
+    shortName: 'OTel + ClickHouse Kit',
+    category: 'SaaS Boilerplates',
+    stack: 'OpenTelemetry Collector • ClickHouse • Grafana • Docker / Terraform',
+    priceUsd: 79,
+    priceLabel: '$79 Lifetime',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 35.55,
+    isSponsored: true,
+    sponsoredBadge: 'DEVOPS KIT • Slash APM & Log Bills',
+    rating: 4.9,
+    reviewsCount: 73,
+    hoursSaved: 90,
+    primaryKeyword: 'opentelemetry clickhouse datadog alternative starter kit',
+    headline: 'Self-Host Production Logs, Distributed Traces & Metrics on ClickHouse in 15 Minutes',
+    subtitle:
+      'Drop-in OpenTelemetry Collector pipelines, ZSTD-compressed ClickHouse schemas, and prebuilt Grafana SRE dashboards to eliminate per-host APM & log-indexing overages.',
+    checkoutBaseUrl: '/go/cloudflare-workers/',
+    features: [
+      'Pre-tuned ClickHouse table DDLs with 10x log compression and automatic TTL retention policies',
+      'OpenTelemetry Collector configs with PII redaction, tail-based sampling, and healthcheck filtering',
+      'Terraform + Docker Compose stacks for DigitalOcean, Hetzner, or AWS deployment',
+    ],
+    previewType: 'boilerplate',
+    previewSnippet: JSON.stringify(
+      {
+        otelCollector: 'otel/opentelemetry-collector-contrib:latest',
+        storageEngine: 'ClickHouse 24.x (ZSTD_19 + 30d TTL)',
+        dashboards: ['HTTP Latency & p99', 'K8s Pod Saturation', 'Structured Log Explorer'],
+        estimatedCostSavingsPct: 88,
+      },
+      null,
+      2
+    ),
+  },
 ];

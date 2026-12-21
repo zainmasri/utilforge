@@ -5533,6 +5533,370 @@
         summary: `${lowest.name} has lowest estimated monthly bill at $${lowest.totalMonthly.toFixed(2)}/mo ($${lowest.computeCost.toFixed(2)} compute + $${lowest.storageCost.toFixed(2)} storage) vs ${highest.name} at $${highest.totalMonthly.toFixed(2)}/mo • Saves $${monthlySavings.toFixed(2)}/month.`,
       };
     },
+
+    k8sClusterCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { workerNodes: isNaN(num) || num <= 0 ? 6 : num };
+      }
+
+      const nodeProfile = opts.nodeProfile || 'medium_4x16';
+      const pricingTier = opts.pricingTier || 'ondemand';
+
+      const workerNodes = Math.max(1, Math.min(500, Math.round(Number(data.workerNodes ?? 6))));
+      const loadBalancers = Math.max(0, Math.round(Number(data.loadBalancers ?? 2)));
+      const natGateways = Math.max(0, Math.round(Number(data.natGateways ?? 2)));
+      const storageGb = Math.max(0, Number(data.persistentStorageGb ?? 500));
+      const egressTb = Math.max(0, Number(data.monthlyEgressTb ?? 2));
+
+      const discountMultiplier =
+        pricingTier === 'reserved_1yr' ? 0.68 : pricingTier === 'spot_mix' ? 0.6 : 1.0;
+
+      const nodeRates = {
+        small_2x8: { eks: 61, gke: 54, aks: 60, doks: 48, hetzner: 10 },
+        medium_4x16: { eks: 122, gke: 112, aks: 120, doks: 96, hetzner: 19 },
+        large_8x32: { eks: 244, gke: 224, aks: 240, doks: 192, hetzner: 37 },
+        xlarge_16x64: { eks: 488, gke: 448, aks: 480, doks: 384, hetzner: 72 },
+      }[nodeProfile] || { eks: 122, gke: 112, aks: 120, doks: 96, hetzner: 19 };
+
+      const egressGb = egressTb * 1000;
+
+      const buildRow = (id, name, controlPlane, nodeRate, lbCost, natCost, storagePerGb, egressCost, badge, bestFit) => {
+        const computeMonthly = workerNodes * nodeRate * discountMultiplier;
+        const networkingMonthly = loadBalancers * lbCost + natGateways * natCost + egressCost;
+        const storageMonthly = storageGb * storagePerGb;
+        const totalMonthly = controlPlane + computeMonthly + networkingMonthly + storageMonthly;
+        return {
+          id,
+          name,
+          controlPlaneMonthly: controlPlane,
+          computeMonthly,
+          networkingMonthly,
+          storageMonthly,
+          totalMonthly,
+          badge,
+          bestFit,
+        };
+      };
+
+      const providers = [
+        buildRow(
+          'hetzner',
+          'Hetzner Cloud K3s / Talos',
+          0,
+          nodeRates.hetzner,
+          5.9,
+          0,
+          0.052,
+          Math.max(0, egressTb - workerNodes * 20) * 1.1,
+          'Lowest Cluster TCO',
+          'Self-managed K3s/Talos with 20 TB/node included traffic.'
+        ),
+        buildRow(
+          'digitalocean',
+          'DigitalOcean Kubernetes (DOKS)',
+          0,
+          nodeRates.doks,
+          12,
+          0,
+          0.1,
+          Math.max(0, egressGb - workerNodes * 1000) * 0.01,
+          '$0 Control Plane + $200 Credit',
+          'Zero control-plane fees, $0 NAT charges, and predictable bandwidth.'
+        ),
+        buildRow(
+          'aks',
+          'Azure Kubernetes Service (AKS)',
+          0,
+          nodeRates.aks,
+          18.25,
+          natGateways > 0 ? 32.85 + egressGb * 0.045 : 0,
+          0.12,
+          Math.max(0, egressGb - 100) * 0.087,
+          'Free Control Plane Tier',
+          'Microsoft enterprise workloads using AKS Free tier & Azure AD.'
+        ),
+        buildRow(
+          'gke',
+          'Google Kubernetes Engine (GKE)',
+          73,
+          nodeRates.gke,
+          18.25,
+          natGateways > 0 ? 32.85 + egressGb * 0.045 : 0,
+          0.1,
+          egressGb * 0.085,
+          'Autopilot & Anthos',
+          'Multi-zone Google Cloud workloads and TPU/GPU AI scheduling.'
+        ),
+        buildRow(
+          'eks',
+          'AWS Elastic Kubernetes Service (EKS)',
+          73,
+          nodeRates.eks,
+          18.5,
+          natGateways > 0 ? 32.85 + egressGb * 0.045 : 0,
+          0.08,
+          Math.max(0, egressGb - 100) * 0.09,
+          'AWS Ecosystem Baseline',
+          'Deep IAM/VPC integrations when already committed to AWS EDP.'
+        ),
+      ];
+
+      providers.sort((a, b) => a.totalMonthly - b.totalMonthly);
+      const cheapest = providers[0];
+      const eksRow = providers.find((p) => p.id === 'eks') || providers[providers.length - 1];
+      const doksRow = providers.find((p) => p.id === 'digitalocean') || providers[1];
+      const annualSavingsVsEks = Math.max(0, (eksRow.totalMonthly - doksRow.totalMonthly) * 12);
+
+      const report = {
+        nodeProfile,
+        pricingTier,
+        clusterSizing: { workerNodes, loadBalancers, natGateways, storageGb, egressTb },
+        lowestCostProvider: cheapest.name,
+        doksAnnualSavingsVsEksUsd: Number(annualSavingsVsEks.toFixed(2)),
+        monthlyCostBreakdownUsd: providers.map((p) => ({
+          provider: p.name,
+          controlPlaneUsd: Number(p.controlPlaneMonthly.toFixed(2)),
+          workerComputeUsd: Number(p.computeMonthly.toFixed(2)),
+          networkingNatEgressUsd: Number(p.networkingMonthly.toFixed(2)),
+          storageUsd: Number(p.storageMonthly.toFixed(2)),
+          totalMonthlyUsd: Number(p.totalMonthly.toFixed(2)),
+        })),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">KUBERNETES FINOPS BENCHMARK</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">Managed Kubernetes TCO (${workerNodes} Nodes • ${natGateways} NAT GWs • ${egressTb} TB Egress)</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">DOKS vs AWS EKS SAVINGS</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">Save $${annualSavingsVsEks.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Kubernetes Platform</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Control Plane</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Worker Compute</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">NAT + LB + Egress</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${providers
+                  .map(
+                    (p, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.65rem 0.75rem;">
+                      ${escapeHtml(p.name)}
+                      <span class="tool-cat-tag" style="margin-left:0.4rem;font-size:0.65rem;">${escapeHtml(p.badge)}</span>
+                    </td>
+                    <td style="padding:0.65rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.controlPlaneMonthly.toFixed(2)}</td>
+                    <td style="padding:0.65rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.computeMonthly.toFixed(2)}</td>
+                    <td style="padding:0.65rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.networkingMonthly.toFixed(2)}</td>
+                    <td style="padding:0.65rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${p.totalMonthly.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.15rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Eliminate EKS Control Plane &amp; NAT Gateway Fees with DigitalOcean Kubernetes</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Launch managed Kubernetes with $0 control plane fee and claim $200 free 60-day startup credit.</div>
+            </div>
+            <a href="/go/digitalocean-cloud/" target="_blank" rel="noopener sponsored" data-affiliate-partner="DigitalOcean Cloud &amp; Droplets" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Claim $200 DigitalOcean Credit →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `DigitalOcean DOKS ($${doksRow.totalMonthly.toFixed(2)}/mo) saves $${(eksRow.totalMonthly - doksRow.totalMonthly).toFixed(2)}/mo ($${annualSavingsVsEks.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr) vs AWS EKS ($${eksRow.totalMonthly.toFixed(2)}/mo) • Lowest overall: ${cheapest.name} ($${cheapest.totalMonthly.toFixed(2)}/mo).`,
+      };
+    },
+
+    observabilityCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { dailyLogGb: isNaN(num) || num <= 0 ? 40 : num };
+      }
+
+      const retentionTier = opts.retentionTier || 'retention_30d';
+      const telemetryScope = opts.telemetryScope || 'full_apm';
+
+      const hosts = Math.max(1, Math.round(Number(data.apmHosts ?? 25)));
+      const dailyLogGb = Math.max(1, Number(data.dailyLogGb ?? 40));
+      const customMetrics = Math.max(0, Math.round(Number(data.customMetricsCount ?? 5000)));
+      const apmSpansM = Math.max(0, Number(data.apmSpansMillionPerMonth ?? 150));
+
+      const monthlyLogGb = dailyLogGb * 30;
+      // ~1M structured log lines per GB
+      const monthlyLogEventsM = monthlyLogGb * 1.0;
+      const isFullApm = telemetryScope === 'full_apm';
+
+      // Datadog: Infra ($18/host) + APM ($36/host) + Custom Metrics ($5 per 100 over 100*hosts included) + Logs Ingest ($0.10/GB) + Index ($1.70/1M 15d, $2.50/1M 30d, $4.10/1M 90d)
+      const ddRetentionRate = retentionTier === 'retention_15d' ? 1.7 : retentionTier === 'retention_90d' ? 4.1 : 2.5;
+      const ddHostCost = hosts * (isFullApm ? 18 + 36 : 18);
+      const ddBillableCustom = Math.max(0, customMetrics - hosts * 100);
+      const ddMetricsCost = (ddBillableCustom / 100) * 5;
+      const ddLogCost = monthlyLogGb * 0.1 + monthlyLogEventsM * ddRetentionRate;
+      const ddTotal = ddHostCost + ddMetricsCost + ddLogCost;
+
+      // New Relic: $0.30/GB ingest (100GB free) + user seats (~1 seat per 5 hosts @ $99 or $349 full)
+      const nrUsers = Math.max(2, Math.ceil(hosts / 5));
+      const nrUserCost = nrUsers * (isFullApm ? 149 : 49);
+      const nrIngestCost = Math.max(0, monthlyLogGb + (isFullApm ? apmSpansM * 0.4 : 0) - 100) * 0.3;
+      const nrTotal = nrUserCost + nrIngestCost;
+
+      // Grafana Cloud Pro: $19 base + $0.50/GB logs (50GB free) + $6.50/1K series + traces
+      const gcLogCost = Math.max(0, monthlyLogGb - 50) * 0.5;
+      const gcMetricsCost = Math.max(0, customMetrics - 3000) * 0.0065;
+      const gcTracesCost = isFullApm ? Math.max(0, apmSpansM - 50) * 0.5 : 0;
+      const gcTotal = 19 + gcLogCost + gcMetricsCost + gcTracesCost;
+
+      // Self-Hosted OpenTelemetry + ClickHouse (2x NVMe nodes + ZSTD 10:1 compression object storage)
+      const chCompressedGb = (monthlyLogGb * (retentionTier === 'retention_90d' ? 3 : 1)) / 10;
+      const chCompute = hosts > 50 ? 220 : 95;
+      const chStorage = Math.max(10, chCompressedGb * 0.05);
+      const chTotal = chCompute + chStorage;
+
+      const platforms = [
+        {
+          id: 'otel-clickhouse',
+          name: 'OpenTelemetry + ClickHouse (Self-Hosted)',
+          hostOrUserCost: chCompute,
+          logAndMetricCost: chStorage,
+          totalMonthly: chTotal,
+          badge: '85–92% Cost Reduction',
+          model: 'Fixed NVMe compute + ZSTD 10:1 compressed storage',
+        },
+        {
+          id: 'grafana-cloud',
+          name: 'Grafana Cloud Pro (Loki + Tempo)',
+          hostOrUserCost: 19,
+          logAndMetricCost: gcLogCost + gcMetricsCost + gcTracesCost,
+          totalMonthly: gcTotal,
+          badge: 'Usage-Based Open Standards',
+          model: 'No per-host APM tax; billed on GB ingested & series',
+        },
+        {
+          id: 'new-relic',
+          name: 'New Relic One (Full Platform)',
+          hostOrUserCost: nrUserCost,
+          logAndMetricCost: nrIngestCost,
+          totalMonthly: nrTotal,
+          badge: 'Per-User + $0.30/GB',
+          model: `${nrUsers} Full Users + ${monthlyLogGb.toLocaleString()} GB/mo telemetry`,
+        },
+        {
+          id: 'datadog',
+          name: 'Datadog (Infra + APM + Logs)',
+          hostOrUserCost: ddHostCost,
+          logAndMetricCost: ddMetricsCost + ddLogCost,
+          totalMonthly: ddTotal,
+          badge: 'Enterprise SaaS Baseline',
+          model: `${hosts} hosts + ${customMetrics.toLocaleString()} custom metrics + ${monthlyLogGb.toLocaleString()} GB logs`,
+        },
+      ];
+
+      platforms.sort((a, b) => a.totalMonthly - b.totalMonthly);
+      const lowest = platforms[0];
+      const highest = platforms[platforms.length - 1];
+      const monthlySavings = Math.max(0, highest.totalMonthly - lowest.totalMonthly);
+
+      const report = {
+        retentionTier,
+        telemetryScope,
+        inputs: { hosts, dailyLogGb, monthlyLogGb, customMetrics, apmSpansM },
+        lowestCostStack: lowest.name,
+        annualSavingsVsHighestUsd: Number((monthlySavings * 12).toFixed(2)),
+        platformsMonthlyUsd: platforms.map((p) => ({
+          platform: p.name,
+          baseHostOrSeatCostUsd: Number(p.hostOrUserCost.toFixed(2)),
+          ingestionMetricsCostUsd: Number(p.logAndMetricCost.toFixed(2)),
+          totalMonthlyUsd: Number(p.totalMonthly.toFixed(2)),
+          billingModel: p.model,
+        })),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">OBSERVABILITY FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">APM &amp; Log Ingestion Benchmark (${hosts} Hosts • ${monthlyLogGb.toLocaleString()} GB/mo Logs • ${customMetrics.toLocaleString()} Metrics)</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">POTENTIAL ANNUAL SAVINGS</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">Save $${(monthlySavings * 12).toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Observability Stack</th>
+                  <th style="padding:0.6rem 0.75rem;">Pricing Model</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Hosts / Base</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Logs + Metrics</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${platforms
+                  .map(
+                    (p, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.65rem 0.75rem;">
+                      ${escapeHtml(p.name)}
+                      <span class="tool-cat-tag" style="margin-left:0.4rem;font-size:0.65rem;">${escapeHtml(p.badge)}</span>
+                    </td>
+                    <td style="padding:0.65rem 0.75rem;font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(p.model)}</td>
+                    <td style="padding:0.65rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.hostOrUserCost.toFixed(2)}</td>
+                    <td style="padding:0.65rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.logAndMetricCost.toFixed(2)}</td>
+                    <td style="padding:0.65rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${p.totalMonthly.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.15rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Filter Noisy Logs at the Edge &amp; Cut SaaS APM Ingestion by 80%</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Use Cloudflare Workers Analytics Engine + R2 Logpush to drop healthcheck noise before indexing.</div>
+            </div>
+            <a href="/go/cloudflare-workers/" target="_blank" rel="noopener sponsored" data-affiliate-partner="Cloudflare Workers &amp; Pages" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Deploy Cloudflare Edge Telemetry →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `${lowest.name} costs $${lowest.totalMonthly.toFixed(2)}/mo vs ${highest.name} at $${highest.totalMonthly.toFixed(2)}/mo • Potential savings: $${monthlySavings.toFixed(2)}/mo ($${(monthlySavings * 12).toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr).`,
+      };
+    },
   };
 
   /* ========================================================================
@@ -5755,13 +6119,30 @@
       // ignore malformed URL params
     }
 
+    let hasTrackedToolUse = false;
+    function notifyInteractiveToolUse() {
+      if (!hasTrackedToolUse) {
+        hasTrackedToolUse = true;
+        document.dispatchEvent(new CustomEvent('uf:tool_use'));
+      }
+    }
+
     if (inputEl) {
-      inputEl.addEventListener('input', () => executeCurrentTool());
+      inputEl.addEventListener('input', () => {
+        notifyInteractiveToolUse();
+        executeCurrentTool();
+      });
     }
 
     document.querySelectorAll('[data-tool-opt]').forEach((el) => {
-      el.addEventListener('input', () => executeCurrentTool());
-      el.addEventListener('change', () => executeCurrentTool());
+      el.addEventListener('input', () => {
+        notifyInteractiveToolUse();
+        executeCurrentTool();
+      });
+      el.addEventListener('change', () => {
+        notifyInteractiveToolUse();
+        executeCurrentTool();
+      });
     });
 
     const shareBtn = document.getElementById('btn-share-permalink');
@@ -6249,16 +6630,22 @@
     // 1. Record pageview
     sendTelemetry({ type: 'pageview' });
 
+    // 1b. Record real interactive tool usage (once per page session)
+    document.addEventListener('uf:tool_use', () => {
+      sendTelemetry({ type: 'tool_use' });
+    });
+
     // 2. Track affiliate & partner CTA clicks + PayPal Standard Checkout clicks
     document.addEventListener('click', (e) => {
       const link = e.target.closest('a[data-affiliate-partner], a[rel*="sponsored"], a[href*="paypal.com"]');
       if (!link) return;
+      const isPayPal = Boolean(link.href && link.href.includes('paypal.com'));
       const partner =
         link.getAttribute('data-affiliate-partner') ||
-        (link.href && link.href.includes('paypal.com') ? 'PayPal Standard Checkout ($19 Starter)' : '') ||
+        (isPayPal ? 'PayPal Standard Checkout ($19 Starter)' : '') ||
         link.textContent.trim().slice(0, 50) ||
         'partner';
-      sendTelemetry({ type: 'affiliate_click', partner });
+      sendTelemetry({ type: isPayPal ? 'paypal_click' : 'affiliate_click', partner });
     });
 
     // 3. Observe AdSense <ins class="adsbygoogle"> slots for fill status + Smart House/Affiliate Fallback

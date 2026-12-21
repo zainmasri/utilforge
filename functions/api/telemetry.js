@@ -33,6 +33,7 @@ async function loadStats(kv, key) {
     adRequests: 0,
     adFilled: 0,
     affiliateClicks: 0,
+    paypalClicks: 0,
     estAdsenseRevenueUsd: 0,
     estAffiliateRevenueUsd: 0,
     totalEstRevenueUsd: 0,
@@ -186,6 +187,9 @@ export async function onRequestPost(context) {
     } else if (eventType === 'affiliate_click' || eventType === 'order_lead' || eventType === 'paypal_click') {
       bucket.affiliateClicks += 1;
       p.affiliateClicks += 1;
+      if (eventType === 'paypal_click') {
+        bucket.paypalClicks = (bucket.paypalClicks || 0) + 1;
+      }
       if (partner) {
         bucket.byPartner[partner] = (bucket.byPartner[partner] || 0) + 1;
       }

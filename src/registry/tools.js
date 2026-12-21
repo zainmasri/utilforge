@@ -3337,6 +3337,165 @@ server: cloudflare`,
       },
     ],
   },
+  {
+    id: 'kubernetes-cluster-cost-calculator',
+    slug: 'kubernetes-cluster-cost-calculator',
+    name: 'Kubernetes Cluster Cost Calculator (AWS EKS vs GKE vs AKS vs DigitalOcean vs Hetzner)',
+    shortName: 'Kubernetes Cluster Cost Calc',
+    category: 'DevOps & Cloud',
+    partnerSlug: 'digitalocean-cloud',
+    engine: 'k8sClusterCostEngine',
+    primaryKeyword: 'kubernetes cluster cost calculator eks vs gke vs aks',
+    secondaryKeywords: [
+      'aws eks pricing calculator nat gateway control plane',
+      'managed kubernetes cost comparison digitalocean vs eks',
+      'gke autopilot vs standard cluster cost estimator',
+      'kubernetes finops worker node sizing calculator',
+    ],
+    estMonthlySearches: '124,000',
+    estRpmUsd: '$58 – $98',
+    competitionLevel: 'Low',
+    headline: 'Calculate Full Kubernetes TCO Across AWS EKS, Google GKE, Azure AKS, DigitalOcean DOKS & Self-Hosted Hetzner',
+    subtitle:
+      'Model control-plane fees, worker node compute, Spot/Preemptible discounts, Load Balancers, NAT Gateways, and persistent EBS/block storage in 100% private client-side math.',
+    metaDescription:
+      'Free Kubernetes cluster cost calculator. Compare monthly EKS, GKE, AKS, DigitalOcean Kubernetes, and Hetzner K3s bills including NAT Gateway and control-plane fees.',
+    badge: 'Kubernetes FinOps & Cluster TCO Benchmark',
+    options: [
+      {
+        id: 'nodeProfile',
+        label: 'Worker Node Machine Size',
+        type: 'select',
+        value: 'medium_4x16',
+        choices: [
+          { value: 'medium_4x16', label: 'Standard App Node (4 vCPU / 16 GB RAM)' },
+          { value: 'small_2x8', label: 'Lightweight Microservice Node (2 vCPU / 8 GB RAM)' },
+          { value: 'large_8x32', label: 'High-Memory Data/AI Node (8 vCPU / 32 GB RAM)' },
+          { value: 'xlarge_16x64', label: 'Compute-Intensive Node (16 vCPU / 64 GB RAM)' },
+        ],
+      },
+      {
+        id: 'pricingTier',
+        label: 'Compute Purchasing Strategy',
+        type: 'select',
+        value: 'ondemand',
+        choices: [
+          { value: 'ondemand', label: 'On-Demand Standard Pricing (100% Baseline)' },
+          { value: 'reserved_1yr', label: '1-Year Committed / Savings Plan (~32% Discount)' },
+          { value: 'spot_mix', label: '50% Spot / Preemptible + 50% On-Demand (~40% Blended Savings)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        workerNodes: 6,
+        loadBalancers: 2,
+        natGateways: 2,
+        persistentStorageGb: 500,
+        monthlyEgressTb: 2,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Select your worker node vCPU/RAM profile (from 2 vCPU / 8 GB up to 16 vCPU / 64 GB).',
+      'Choose your compute purchasing strategy (On-Demand, 1-Year Reserved, or 50% Spot mix).',
+      'Adjust worker node count, Load Balancers, NAT Gateways, persistent block storage (GB), and monthly egress (TB).',
+      'Compare true all-in monthly TCO across AWS EKS, Google GKE, Azure AKS, DigitalOcean DOKS, and Hetzner K3s.',
+    ],
+    faqs: [
+      {
+        q: 'What are the hidden costs in AWS EKS beyond worker EC2 instances?',
+        a: 'Every AWS EKS cluster incurs a mandatory $73/month control-plane fee, plus $32.85/month per NAT Gateway (plus $0.045/GB processed), $16.20+/month per Application/Network Load Balancer, and $0.09/GB for outbound internet egress. Those networking line items frequently add $150–$600/month before application pods even scale.',
+      },
+      {
+        q: 'Why is DigitalOcean Kubernetes (DOKS) or Hetzner K3s cheaper than AWS EKS?',
+        a: 'DigitalOcean provides a $0 control plane on standard clusters, includes generous outbound bandwidth allowances (plus $200 in 60-day startup credits), and avoids per-GB NAT Gateway surcharges. Hetzner Cloud offers bare-metal-class vCPU performance with 20 TB of included traffic per node, cutting total K8s bills by 60–80%.',
+      },
+      {
+        q: 'How much can Spot or Preemptible nodes save on Kubernetes clusters?',
+        a: 'Running stateless workloads, batch jobs, and preview environments on Spot/Preemptible instances typically cuts EC2/GCE compute spend by 60–75%. Blending 50% Spot nodes with 50% On-Demand nodes for stateful control services yields ~35–40% net cluster savings.',
+      },
+    ],
+  },
+  {
+    id: 'observability-log-cost-calculator',
+    slug: 'observability-log-cost-calculator',
+    name: 'Observability, APM & Log Ingestion Cost Calculator (Datadog vs New Relic vs Grafana Cloud vs ClickHouse)',
+    shortName: 'Observability & Log Cost Calc',
+    category: 'DevOps & Cloud',
+    partnerSlug: 'cloudflare-workers',
+    engine: 'observabilityCostEngine',
+    primaryKeyword: 'datadog vs new relic vs grafana cloud cost calculator log ingestion',
+    secondaryKeywords: [
+      'datadog pricing calculator custom metrics apm hosts',
+      'log ingestion retention cost estimator clickhouse vs datadog',
+      'opentelemetry self hosted observability savings calculator',
+      'grafana cloud vs datadog enterprise tco',
+    ],
+    estMonthlySearches: '94,000',
+    estRpmUsd: '$65 – $125',
+    competitionLevel: 'Low',
+    headline: 'Model Monthly APM Hosts, Custom Metrics & Log Ingestion Bills Across Datadog, New Relic, Grafana Cloud & Self-Hosted OTel + ClickHouse',
+    subtitle:
+      'Uncover hidden custom-metric overages and log-indexing multipliers. Quantify exact monthly and annual savings from migrating noisy telemetry to OpenTelemetry + ClickHouse or Grafana Cloud.',
+    metaDescription:
+      'Free observability and log ingestion cost calculator. Compare Datadog, New Relic, Grafana Cloud, and OpenTelemetry + ClickHouse pricing for hosts, logs, and custom metrics.',
+    badge: 'Observability FinOps & Telemetry Cost Model',
+    options: [
+      {
+        id: 'retentionTier',
+        label: 'Log Indexing & Retention Window',
+        type: 'select',
+        value: 'retention_30d',
+        choices: [
+          { value: 'retention_30d', label: '30-Day Hot Log Retention (Standard Production)' },
+          { value: 'retention_15d', label: '15-Day Hot Log Retention (Cost-Optimized)' },
+          { value: 'retention_90d', label: '90-Day Compliance Retention (SOC 2 / FinTech)' },
+        ],
+      },
+      {
+        id: 'telemetryScope',
+        label: 'Telemetry & Tracing Scope',
+        type: 'select',
+        value: 'full_apm',
+        choices: [
+          { value: 'full_apm', label: 'Full Stack (Infra + APM Tracing + Logs + Custom Metrics)' },
+          { value: 'logs_infra', label: 'Logs + Infrastructure Monitoring Only (No APM)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        apmHosts: 25,
+        dailyLogGb: 40,
+        customMetricsCount: 5000,
+        apmSpansMillionPerMonth: 150,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Choose your required log indexing & retention window (15, 30, or 90 days).',
+      'Select whether your team uses full-stack APM + distributed tracing or Logs + Infra only.',
+      'Input your host/node count, daily log ingestion (GB/day), custom metrics cardinality, and monthly trace spans.',
+      'Review itemized platform bills across Datadog, New Relic, Grafana Cloud, and self-hosted OpenTelemetry + ClickHouse.',
+    ],
+    faqs: [
+      {
+        q: 'Why do Datadog bills spike unexpectedly for growing engineering teams?',
+        a: 'Datadog charges separately for Infrastructure hosts (~$15–$23/host), APM hosts (~$31–$40/host), log ingestion ($0.10/GB), log indexing ($1.70–$2.50 per million events depending on retention), AND custom metrics ($5 per 100 metrics above included quotas). High-cardinality tags (like user_id or request_id) often trigger steep custom-metric overages.',
+      },
+      {
+        q: 'How much does OpenTelemetry + ClickHouse save compared to SaaS APM?',
+        a: 'Replacing proprietary agents with OpenTelemetry Collectors writing into ClickHouse (or HyperDX / SigNoz on dedicated cloud storage) eliminates per-host and per-custom-metric licensing taxes. Teams ingesting 40+ GB/day of logs commonly cut observability spend by 75–90%.',
+      },
+      {
+        q: 'How does Cloudflare Logpush or Workers Analytics Engine help cut observability costs?',
+        a: 'Filtering and sampling noisy edge/HTTP access logs at the Cloudflare edge—or querying structured event streams in Workers Analytics Engine—prevents millions of low-signal 200-OK healthcheck events from ever hitting expensive SaaS log indexers.',
+      },
+    ],
+  },
 ];
 
 

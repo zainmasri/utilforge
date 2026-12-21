@@ -402,7 +402,14 @@ function renderToolOptionControl(opt) {
 
 function buildToolPageHtml(tool) {
   const canonicalUrl = `${SITE_CONFIG.domain}/${tool.slug}/`;
-  const relatedTools = TOOLS.filter((t) => t.slug !== tool.slug);
+  const relatedTools = TOOLS.filter((t) => t.slug !== tool.slug).sort((a, b) => {
+    const aSame = a.category === tool.category ? 0 : 1;
+    const bSame = b.category === tool.category ? 0 : 1;
+    if (aSame !== bSame) return aSame - bSame;
+    const aFin = a.partnerSlug ? 0 : 1;
+    const bFin = b.partnerSlug ? 0 : 1;
+    return aFin - bFin;
+  });
 
   const jsonLd = [
     {
@@ -543,18 +550,23 @@ function buildToolPageHtml(tool) {
             <span>Client-Side Engine • Private &amp; Offline-Ready</span>
           </div>
 
-          <div class="workbench-pro-upsell" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:0.7rem 1rem;background:rgba(16,185,129,0.06);border-top:1px solid rgba(16,185,129,0.2);font-size:0.82rem;">
-            <div style="display:flex;align-items:center;gap:0.5rem;">
-              <span class="tool-rpm-tag" style="font-size:0.65rem;background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">PRO BLUEPRINT</span>
-              <span style="color:var(--text-primary);font-weight:600;">Deploy the standalone <strong>${escapeHtml(tool.shortName)}</strong> engine offline in your apps or CLI</span>
+          <div class="workbench-pro-upsell" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:0.75rem 1rem;background:rgba(16,185,129,0.06);border-top:1px solid rgba(16,185,129,0.25);font-size:0.82rem;">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <span class="tool-rpm-tag" style="font-size:0.65rem;background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">$19 STARTER BLUEPRINT</span>
+              <span style="color:var(--text-primary);font-weight:600;">Run <strong>${escapeHtml(tool.shortName)}</strong> + all ${TOOLS.length} engines &amp; ${MARKETPLACE_ITEMS.length} MCP/SaaS configs offline</span>
             </div>
-            <a href="${escapeHtml(buildDirectPayPalUrl(`${tool.shortName} Starter Pack ($19)`, 19))}"
-               target="_blank" rel="noopener"
-               data-affiliate-partner="PayPal Checkout: ${escapeHtml(tool.shortName)} Post-Execution ($19)"
-               class="btn btn-primary"
-               style="padding:0.35rem 0.75rem;font-size:0.76rem;font-weight:700;">
-              💳 Buy Source ($19) →
-            </a>
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-secondary" style="padding:0.35rem 0.7rem;font-size:0.75rem;font-weight:600;">
+                Inspect Pack
+              </button>
+              <a href="${escapeHtml(buildDirectPayPalUrl(`${tool.shortName} Starter Pack ($19)`, 19))}"
+                 target="_blank" rel="noopener"
+                 data-affiliate-partner="PayPal Checkout: ${escapeHtml(tool.shortName)} Post-Execution ($19)"
+                 class="btn btn-primary"
+                 style="padding:0.35rem 0.8rem;font-size:0.76rem;font-weight:700;background:var(--accent-emerald);border-color:var(--accent-emerald);">
+                💳 Instant PayPal ($19) →
+              </a>
+            </div>
           </div>
         </section>
 
@@ -916,6 +928,17 @@ function buildComparisonPairHtml(pair) {
                 Claim Winner Offer →
               </a>
             </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.65rem;margin-top:0.75rem;margin-bottom:0.85rem;padding:0.65rem 0.9rem;background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.28);border-radius:8px;font-size:0.8rem;">
+            <span style="color:var(--text-primary);font-weight:600;">⚡ Want the Terraform budget alarms, FinOps metering configs &amp; all ${TOOLS.length} offline calculators?</span>
+            <a href="${escapeHtml(buildDirectPayPalUrl(`${pair.itemA.name} vs ${pair.itemB.name} FinOps Pack ($19)`, 19))}"
+               target="_blank" rel="noopener"
+               data-affiliate-partner="PayPal Checkout: ${escapeHtml(pair.slug)} Inline ($19 Starter)"
+               class="btn btn-primary"
+               style="padding:0.35rem 0.78rem;font-size:0.76rem;font-weight:700;background:var(--accent-emerald);border-color:var(--accent-emerald);">
+              💳 Buy FinOps Starter Pack ($19) →
+            </a>
           </div>
 
           <div class="matrix-vs-grid">
@@ -1506,6 +1529,33 @@ function buildMarketplaceHubHtml() {
       SITE_CONFIG.monetization.adsenseSlots.topLeaderboard
     )}
 
+    <section class="seo-section" style="margin-top:0;margin-bottom:1.5rem;background:linear-gradient(180deg, rgba(16,185,129,0.09) 0%, var(--bg-elevated) 100%);border:1px solid rgba(16,185,129,0.38);border-radius:12px;padding:1.35rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <span class="trust-chip" style="color:var(--accent-emerald);background:var(--accent-emerald-soft);font-weight:700;border:1px solid rgba(16,185,129,0.3);">
+            ⚡ INSTANT 1-CLICK CHECKOUT • $19 STARTER BLUEPRINT PACK
+          </span>
+          <h2 style="margin:0.4rem 0 0.25rem 0;font-size:1.22rem;">Unlock All ${MARKETPLACE_ITEMS.length} MCP Configs, n8n JSONs &amp; ${TOOLS.length} Standalone Engines</h2>
+          <p style="font-size:0.86rem;color:var(--text-secondary);margin:0;max-width:720px;">
+            Skip individual licensing—get the complete Starter Blueprint Bundle with production MCP configs, FinOps scripts, and commercial rights in one instant checkout.
+          </p>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+          <a href="${escapeHtml(buildDirectPayPalUrl('Starter MCP & FinOps Config Pack ($19)', 19))}"
+             target="_blank" rel="noopener"
+             data-affiliate-partner="PayPal Checkout: Marketplace Hub Starter ($19)"
+             class="btn btn-primary"
+             id="mkt-hub-starter-paypal"
+             style="padding:0.68rem 1.2rem;font-size:0.9rem;font-weight:800;background:linear-gradient(135deg, #10b981 0%, #059669 100%);border-color:#059669;box-shadow:0 4px 12px rgba(16,185,129,0.3);">
+            💳 Instant PayPal Checkout ($19) →
+          </a>
+          <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-secondary" style="padding:0.68rem 0.95rem;font-size:0.84rem;">
+            Order by Email / Invoice
+          </button>
+        </div>
+      </div>
+    </section>
+
     <section id="marketplace-directory">
       <div class="filter-bar">
         <div class="category-tabs" role="tablist">
@@ -1543,9 +1593,17 @@ function buildMarketplaceHubHtml() {
                 <span>★ ${item.rating} (${item.reviewsCount}) • Saves ${item.hoursSaved}h</span>
                 <span style="color:var(--accent-emerald);font-weight:700;">ROI Calculator</span>
               </div>
-              <div style="margin-top:0.85rem;display:flex;gap:0.5rem;">
-                <a href="./${item.slug}/index.html" class="btn btn-primary" style="flex:1;" id="mkt-open-${item.slug}">
-                  Live Preview & ROI Calc →
+              <div style="margin-top:0.85rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <a href="./${item.slug}/index.html" class="btn btn-secondary" style="flex:1;min-width:140px;" id="mkt-open-${item.slug}">
+                  Live Preview &amp; ROI →
+                </a>
+                <a href="${escapeHtml(buildDirectPayPalUrl(`${item.shortName} Starter Pack ($19)`, 19))}"
+                   target="_blank" rel="noopener"
+                   data-affiliate-partner="PayPal Checkout: ${escapeHtml(item.shortName)} Card ($19)"
+                   class="btn btn-primary"
+                   id="mkt-buy19-${item.slug}"
+                   style="padding:0.5rem 0.8rem;font-size:0.8rem;font-weight:700;background:var(--accent-emerald);border-color:var(--accent-emerald);">
+                  💳 $19 Starter
                 </a>
               </div>
             </div>
@@ -1691,10 +1749,10 @@ function buildHubPageHtml() {
         <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
           <a href="#tools-directory" class="btn btn-primary" id="hero-explore-btn">Explore ${TOOLS.length} Developer Utilities →</a>
           <a href="${escapeHtml(buildDirectPayPalUrl('Starter MCP & FinOps Config Pack ($19)', 19))}" target="_blank" rel="noopener" data-affiliate-partner="PayPal Checkout: Starter Pack ($19)" class="btn btn-primary" id="hero-buy-starter-pack" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%);border-color:#059669;font-weight:800;box-shadow:0 2px 10px rgba(16,185,129,0.35);">
-            ⚡ Pro Blueprints ($19) →
+            💳 Buy Pro Blueprints ($19) →
           </a>
+          <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-secondary" id="hero-inspect-pack-btn">⚡ See What's Inside</button>
           <a href="./marketplace/index.html" class="btn btn-secondary" id="hero-mkt-btn">MCP Servers &amp; Blueprints (${MARKETPLACE_ITEMS.length})</a>
-          <a href="./about/index.html" class="btn btn-secondary" id="hero-about-btn">Architecture &amp; Security</a>
         </div>
       </div>
 
@@ -1811,6 +1869,29 @@ function buildHubPageHtml() {
       '$22 – $38',
       SITE_CONFIG.monetization.adsenseSlots.inContentNative
     )}
+
+    <section class="seo-section" style="margin-top:0;margin-bottom:1.5rem;background:var(--bg-elevated);" aria-labelledby="featured-finops-heading">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.85rem;">
+        <div>
+          <span class="trust-chip" style="color:var(--accent-primary);background:var(--accent-primary-soft);font-weight:700;">HIGH-INTENT CLOUD &amp; AI FINOPS CALCULATORS</span>
+          <h2 id="featured-finops-heading" style="margin:0.35rem 0 0.15rem 0;">Popular Engineering &amp; Cost Benchmarks</h2>
+        </div>
+        <a href="./compare/index.html" class="btn btn-secondary" style="font-size:0.78rem;padding:0.4rem 0.8rem;">Browse ${COMPARE_Pairs.length} X-vs-Y Calculators →</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:0.75rem;">
+        ${TOOLS.slice(-6)
+          .reverse()
+          .map(
+            (ft) => `
+          <a href="./${ft.slug}/index.html" class="step-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.4rem;padding:0.9rem 1rem;border:1px solid var(--border-subtle);background:var(--bg-surface);border-radius:var(--radius-md);">
+            <div style="font-family:var(--font-mono);font-size:0.68rem;font-weight:700;color:var(--accent-emerald);">${escapeHtml(ft.category)}</div>
+            <strong style="font-size:0.9rem;color:var(--text-primary);">${escapeHtml(ft.shortName)}</strong>
+            <span style="font-size:0.76rem;color:var(--accent-primary);font-weight:600;">Open Calculator →</span>
+          </a>`
+          )
+          .join('')}
+      </div>
+    </section>
 
     <section id="tools-directory">
       <div class="filter-bar">
