@@ -1,9 +1,9 @@
 {
   "bundleName": "UtilForge Pro MCP, SaaS Boilerplate & FinOps Blueprint Pack",
-  "generatedAt": "2026-12-23T05:02:17.125Z",
-  "toolsCount": 56,
-  "compareCount": 361,
-  "marketplaceCount": 30,
+  "generatedAt": "2026-12-23T05:35:23.696Z",
+  "toolsCount": 58,
+  "compareCount": 392,
+  "marketplaceCount": 31,
   "repositoryUrl": "https://github.com/zainmasri/utilforge",
   "supportEmail": "zainmasri123@gmail.com",
   "items": [
@@ -379,6 +379,18 @@
         "Prebuilt Slack/Webhook alerts when any account drops below 65% gross margin"
       ],
       "blueprint": "{\n  \"mcpServers\": {\n    \"ai-margin-guard\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-ai-margin-guard\"\n      ],\n      \"env\": {\n        \"STRIPE_API_KEY\": \"rk_live_readonly\",\n        \"MIN_GROSS_MARGIN_PCT\": \"70\"\n      }\n    }\n  }\n}"
+    },
+    {
+      "slug": "cloudfront-to-cloudflare-cdn-migrator-kit",
+      "name": "EdgeCDN FinOps & R2 Cache Kit — Cut CloudFront & S3 Egress Bills 85%",
+      "category": "SaaS Boilerplates",
+      "stack": "Terraform • Cloudflare Workers • R2 Sippy • Cache Rules",
+      "features": [
+        "Pre-configured Cloudflare Workers HLS/MP4 byte-range caching with 96%+ cache hit ratio",
+        "Zero-downtime Terraform modules for migrating S3 + CloudFront buckets to Cloudflare R2",
+        "Automated Origin Shield & Cache-Control header rewriters to eliminate cache-miss origin egress"
+      ],
+      "blueprint": "{\n  \"workerName\": \"edge-cdn-r2-proxy\",\n  \"originMigration\": \"r2_sippy_zero_downtime\",\n  \"cacheTtlSeconds\": 2592000,\n  \"byteRangeVideoSupport\": true,\n  \"estimatedBandwidthSavingsPct\": 87\n}"
     }
   ]
 }

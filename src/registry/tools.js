@@ -3657,6 +3657,166 @@ server: cloudflare`,
       },
     ],
   },
+  {
+    id: 'ai-agent-workflow-cost-roi-calculator',
+    slug: 'ai-agent-workflow-cost-roi-calculator',
+    name: 'AI Agent & Multi-Step Coding Workflow Cost & ROI Calculator (Claude vs GPT-4.1 vs DeepSeek)',
+    shortName: 'AI Agent Workflow ROI Calc',
+    category: 'Fintech & Business',
+    partnerSlug: 'openrouter-ai',
+    engine: 'aiAgentWorkflowRoiEngine',
+    primaryKeyword: 'ai agent workflow cost roi calculator multi step tokens',
+    secondaryKeywords: [
+      'claude vs gpt 4.1 autonomous agent loop cost',
+      'ai coding agent api token accumulation calculator',
+      'deepseek r1 vs gemini 2.5 flash agent cost',
+      'ai automation engineering labor roi calculator',
+    ],
+    estMonthlySearches: '96,000',
+    estRpmUsd: '$64 – $118',
+    competitionLevel: 'Low',
+    headline: 'Model Multi-Step AI Agent Token Accumulation, Tool-Call Loops & Net Engineering ROI',
+    subtitle:
+      'Calculate the true API cost of autonomous multi-turn AI agents where conversation context compounds across tool calls—comparing Claude 3.7 Sonnet, GPT-4.1, Gemini 2.5 Flash, and DeepSeek V3 with prompt caching.',
+    metaDescription:
+      'Free AI agent workflow cost and ROI calculator. Model compounding multi-turn tool-call token costs, prompt cache discounts, and net engineering hours saved locally.',
+    badge: 'AI Agent FinOps & ROI',
+    options: [
+      {
+        id: 'cachingStrategy',
+        label: 'System Prompt & Tool Schema Caching',
+        type: 'select',
+        value: 'cached_prefix',
+        choices: [
+          { value: 'no_cache', label: 'No Prompt Caching (Full Uncached Context Every Turn)' },
+          { value: 'cached_prefix', label: 'Prompt Prefix Caching Active (-75% Cached Input Read)' },
+          { value: 'hybrid_router', label: 'Cached Prefix + Sub-Agent Small Model Routing (-55% Total)' },
+        ],
+      },
+      {
+        id: 'workflowType',
+        label: 'Agentic Task Profile',
+        type: 'select',
+        value: 'coding_pr',
+        choices: [
+          { value: 'coding_pr', label: 'Autonomous Coding & PR Review (Heavy Context Growth)' },
+          { value: 'support_triage', label: 'Support & Ops Ticket Triage (Medium Tool Loops)' },
+          { value: 'research_etl', label: 'Deep Research & Data Extraction (High Output Tokens)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        monthlyAgentRuns: 2500,
+        toolCallsPerRun: 14,
+        basePromptTokens: 12000,
+        addedContextPerTurn: 1800,
+        outputTokensPerTurn: 450,
+        minutesSavedPerRun: 18,
+        teamHourlyRateUsd: 95,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Select whether your agent runtime uses prompt prefix caching and small-model sub-agent routing.',
+      'Choose your agentic workload profile (Coding/PR, Support Triage, or Research/ETL).',
+      'Adjust monthly agent runs, average tool-call turns per run, base system prompt size, and team hourly labor rate.',
+      'Compare cost per completed run, monthly LLM spend, and net ROI multiple across Claude 3.7 Sonnet, GPT-4.1, Gemini 2.5 Flash, and DeepSeek V3.',
+    ],
+    faqs: [
+      {
+        q: 'Why do multi-step AI agents cost 5x–15x more than single-turn chat prompts?',
+        a: 'In a multi-turn tool-calling loop, the entire conversation history (system prompt, tool schemas, prior assistant messages, and tool outputs) must be re-sent as input tokens on every step. A 14-step agent loop replays the growing context 14 times, causing quadratic token accumulation unless prompt caching is enabled.',
+      },
+      {
+        q: 'How much does Anthropic or OpenAI prompt caching reduce agent API bills?',
+        a: 'Prompt prefix caching discounts repeated system instructions, repository context, and MCP tool definitions by 75% to 90% on cache hits. For a 14-turn coding agent, caching routinely cuts total API spend by 50%–70%.',
+      },
+      {
+        q: 'When does routing sub-tasks to Gemini 2.5 Flash or DeepSeek V3 make sense?',
+        a: 'Using a frontier model like Claude 3.7 Sonnet or GPT-4.1 solely for architectural planning while delegating file search, grep summarization, and test-log parsing to Gemini 2.5 Flash or DeepSeek V3 reduces workflow cost by 50%+ with negligible quality loss.',
+      },
+    ],
+  },
+  {
+    id: 'cdn-video-streaming-bandwidth-cost-calculator',
+    slug: 'cdn-video-streaming-bandwidth-cost-calculator',
+    name: 'CDN, Video Streaming & Edge Bandwidth Cost Calculator (Cloudflare vs CloudFront vs Bunny vs Fastly)',
+    shortName: 'CDN & Video Bandwidth Calc',
+    category: 'DevOps & Cloud',
+    partnerSlug: 'cloudflare-workers',
+    engine: 'cdnBandwidthCostEngine',
+    primaryKeyword: 'cdn bandwidth cost calculator cloudfront vs cloudflare vs bunny',
+    secondaryKeywords: [
+      'aws cloudfront pricing calculator per tb',
+      'video streaming egress bandwidth cost estimator',
+      'cache hit ratio origin egress savings calculator',
+      'fastly vs cloudfront vs bunny cdn pricing',
+    ],
+    estMonthlySearches: '84,000',
+    estRpmUsd: '$60 – $112',
+    competitionLevel: 'Low',
+    headline: 'Compare CDN Egress, Video Streaming Bandwidth & Origin Shield Bills Across Top Edge Networks',
+    subtitle:
+      'Model monthly TB bandwidth, HTTP/HTTPS request fees, and origin-fetch egress surcharges across Cloudflare + R2, AWS CloudFront + S3, Bunny.net, and Fastly—and see how cache hit ratio impacts your bill.',
+    metaDescription:
+      'Free CDN and video streaming bandwidth cost calculator. Compare Cloudflare, AWS CloudFront, Bunny.net, and Fastly pricing including cache-miss origin egress fees locally.',
+    badge: 'CDN & Edge Bandwidth FinOps',
+    options: [
+      {
+        id: 'trafficRegion',
+        label: 'Primary Audience Region',
+        type: 'select',
+        value: 'north_america_eu',
+        choices: [
+          { value: 'north_america_eu', label: 'US & Europe (Tier-1 Low Bandwidth Rates)' },
+          { value: 'global_blended', label: 'Global Mix (US/EU + APAC + LATAM Blended)' },
+          { value: 'apac_latam', label: 'APAC / India / South America Heavy' },
+        ],
+      },
+      {
+        id: 'originStorage',
+        label: 'Origin Storage Provider',
+        type: 'select',
+        value: 'aws_s3',
+        choices: [
+          { value: 'aws_s3', label: 'AWS S3 Origin ($0.09/GB Cache-Miss Egress)' },
+          { value: 'cloudflare_r2', label: 'Cloudflare R2 / Bandwidth Alliance ($0.00 Origin Egress)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        monthlyEdgeBandwidthTb: 45,
+        cacheHitRatioPct: 86,
+        monthlyRequestsMillion: 320,
+        storedOriginMediaTb: 6,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Select your primary audience geography (North America/EU, Global Blended, or APAC/LATAM).',
+      'Choose whether your origin storage bills cache-miss egress (AWS S3) or uses zero-egress storage (Cloudflare R2).',
+      'Input your monthly CDN egress in TB, expected cache hit ratio (%), monthly HTTP requests (millions), and stored media volume.',
+      'Compare total monthly and annual bills across Cloudflare + R2, Bunny.net Volume, AWS CloudFront, and Fastly.',
+    ],
+    faqs: [
+      {
+        q: 'How does CDN cache hit ratio affect origin cloud egress bills?',
+        a: 'Every cache miss forces your CDN edge node to fetch the object from your origin bucket. At 45 TB/month edge traffic and an 86% cache hit ratio, 14% (6.3 TB) still pulls from origin—costing ~$567/month extra on AWS S3 unless paired with Cloudflare R2 or CloudFront Origin Shield.',
+      },
+      {
+        q: 'Why is AWS CloudFront often more expensive than Bunny.net or Cloudflare R2 for media & SaaS?',
+        a: 'Beyond the 1 TB free tier, AWS CloudFront charges $0.085/GB in the US/EU (and up to $0.12–$0.14/GB in APAC/LATAM) plus $0.01 per 10,000 HTTPS requests. At 45 TB/month, CloudFront alone exceeds $3,800/month before S3 storage or origin-fetch fees.',
+      },
+      {
+        q: 'Does Cloudflare R2 eliminate egress fees when serving video or downloads?',
+        a: 'Yes. Cloudflare R2 charges $0.015/GB-month for storage and $0.00/GB for outbound egress bandwidth—making high-traffic SaaS downloads, AI model weights, and HLS video segments dramatically cheaper than S3 + CloudFront.',
+      },
+    ],
+  },
 ];
 
 

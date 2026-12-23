@@ -1238,4 +1238,43 @@ export const MARKETPLACE_ITEMS = [
       2
     ),
   },
+  {
+    id: 'cloudfront-to-cloudflare-cdn-migrator-kit',
+    slug: 'cloudfront-to-cloudflare-cdn-migrator-kit',
+    name: 'EdgeCDN FinOps & R2 Cache Kit — Cut CloudFront & S3 Egress Bills 85%',
+    shortName: 'EdgeCDN & R2 Cache Kit',
+    category: 'SaaS Boilerplates',
+    stack: 'Terraform • Cloudflare Workers • R2 Sippy • Cache Rules',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'CDN FINOPS • Zero-Egress Edge Kit',
+    rating: 4.9,
+    reviewsCount: 41,
+    hoursSaved: 46,
+    primaryKeyword: 'aws cloudfront to cloudflare r2 migration terraform kit',
+    headline: 'Eliminate AWS CloudFront & S3 Egress Surcharges with Automated R2 Caching & Workers',
+    subtitle:
+      'Production Terraform modules, Cloudflare Workers range-request video proxy, and R2 Sippy migration scripts to slash CDN & origin egress costs by 80–90% without downtime.',
+    checkoutBaseUrl: '/go/cloudflare-workers/',
+    features: [
+      'Pre-configured Cloudflare Workers HLS/MP4 byte-range caching with 96%+ cache hit ratio',
+      'Zero-downtime Terraform modules for migrating S3 + CloudFront buckets to Cloudflare R2',
+      'Automated Origin Shield & Cache-Control header rewriters to eliminate cache-miss origin egress',
+    ],
+    previewType: 'boilerplate',
+    previewSnippet: JSON.stringify(
+      {
+        workerName: 'edge-cdn-r2-proxy',
+        originMigration: 'r2_sippy_zero_downtime',
+        cacheTtlSeconds: 2592000,
+        byteRangeVideoSupport: true,
+        estimatedBandwidthSavingsPct: 87,
+      },
+      null,
+      2
+    ),
+  },
 ];

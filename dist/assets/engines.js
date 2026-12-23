@@ -6179,6 +6179,287 @@
         summary: `Active VPC Bill: $${active.total.toFixed(2)}/mo vs Baseline $${baseline.total.toFixed(2)}/mo • Switching to IPv6 + R2 Zero-Egress saves $${monthlySavingsVsBaseline.toFixed(2)}/mo ($${(monthlySavingsVsBaseline * 12).toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr).`,
       };
     },
+
+    aiAgentWorkflowRoiEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { monthlyAgentRuns: isNaN(num) || num <= 0 ? 2500 : num };
+      }
+
+      const cachingStrategy = opts.cachingStrategy || 'cached_prefix';
+      const workflowType = opts.workflowType || 'coding_pr';
+
+      const monthlyRuns = Math.max(1, Number(data.monthlyAgentRuns ?? 2500));
+      const turnsPerRun = Math.max(1, Math.min(80, Math.round(Number(data.toolCallsPerRun ?? 14))));
+      const basePromptTokens = Math.max(100, Number(data.basePromptTokens ?? 12000));
+      const addedPerTurn = Math.max(50, Number(data.addedContextPerTurn ?? 1800));
+      const outPerTurn = Math.max(50, Number(data.outputTokensPerTurn ?? 450));
+      const minsSaved = Math.max(1, Number(data.minutesSavedPerRun ?? 18));
+      const hourlyRate = Math.max(10, Number(data.teamHourlyRateUsd ?? 95));
+
+      const wfMult =
+        workflowType === 'research_etl' ? { in: 1.15, out: 1.4 } : workflowType === 'support_triage' ? { in: 0.75, out: 0.7 } : { in: 1.0, out: 1.0 };
+
+      let totalUncachedInPerRun = 0;
+      let totalCachedReadInPerRun = 0;
+      for (let t = 0; t < turnsPerRun; t++) {
+        const turnBase = basePromptTokens * wfMult.in;
+        const turnDynamic = t * addedPerTurn * wfMult.in;
+        if (cachingStrategy === 'no_cache' || t === 0) {
+          totalUncachedInPerRun += turnBase + turnDynamic;
+        } else {
+          totalCachedReadInPerRun += turnBase + turnDynamic * 0.5;
+          totalUncachedInPerRun += turnDynamic * 0.5;
+        }
+      }
+      const totalOutPerRun = turnsPerRun * outPerTurn * wfMult.out;
+      const hybridDiscount = cachingStrategy === 'hybrid_router' ? 0.55 : 1.0;
+
+      const models = [
+        { name: 'Gemini 2.5 Flash', in1M: 0.15, cached1M: 0.0375, out1M: 0.6, tag: 'Fastest / Highest ROI' },
+        { name: 'DeepSeek V3 (API)', in1M: 0.27, cached1M: 0.07, out1M: 1.1, tag: 'Low-Cost Open Weights' },
+        { name: 'OpenAI GPT-4.1', in1M: 2.0, cached1M: 0.5, out1M: 8.0, tag: '1M-Context Precision' },
+        { name: 'Claude 3.7 Sonnet', in1M: 3.0, cached1M: 0.3, out1M: 15.0, tag: 'Frontier Agent Coding' },
+      ].map((m) => {
+        const costPerRun =
+          ((totalUncachedInPerRun / 1e6) * m.in1M +
+            (totalCachedReadInPerRun / 1e6) * m.cached1M +
+            (totalOutPerRun / 1e6) * m.out1M) *
+          hybridDiscount;
+        const monthlyApiCost = costPerRun * monthlyRuns;
+        const monthlyLaborSaved = (monthlyRuns * minsSaved * hourlyRate) / 60;
+        const netBenefit = monthlyLaborSaved - monthlyApiCost;
+        const roiMultiple = monthlyApiCost > 0 ? monthlyLaborSaved / monthlyApiCost : 999;
+        return { ...m, costPerRun, monthlyApiCost, monthlyLaborSaved, netBenefit, roiMultiple };
+      });
+
+      const monthlyLaborSaved = models[0].monthlyLaborSaved;
+      const monthlyHoursSaved = (monthlyRuns * minsSaved) / 60;
+
+      const report = {
+        cachingStrategy,
+        workflowType,
+        perRunTokens: {
+          uncachedInput: Math.round(totalUncachedInPerRun),
+          cachedInputReads: Math.round(totalCachedReadInPerRun),
+          outputTokens: Math.round(totalOutPerRun),
+          totalTokensPerRun: Math.round(totalUncachedInPerRun + totalCachedReadInPerRun + totalOutPerRun),
+        },
+        monthlyLaborValueSavedUsd: Number(monthlyLaborSaved.toFixed(2)),
+        monthlyEngineeringHoursSaved: Number(monthlyHoursSaved.toFixed(1)),
+        models: models.map((m) => ({
+          model: m.name,
+          costPerRunUsd: Number(m.costPerRun.toFixed(4)),
+          monthlyApiSpendUsd: Number(m.monthlyApiCost.toFixed(2)),
+          netMonthlyRoiUsd: Number(m.netBenefit.toFixed(2)),
+          roiMultiple: `${m.roiMultiple.toFixed(1)}x`,
+        })),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">AI AGENT WORKFLOW ROI</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${monthlyRuns.toLocaleString()} Runs/mo • ${turnsPerRun} Steps/Run • ${Math.round(monthlyHoursSaved).toLocaleString()} Eng Hours Saved</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">GROSS LABOR VALUE SAVED</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">$${monthlyLaborSaved.toLocaleString('en-US', { maximumFractionDigits: 0 })}/mo</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Model Runtime</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Cost / Run</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Monthly API Spend</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Net Monthly ROI</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">ROI Multiple</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${models
+                  .map(
+                    (m, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(m.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(m.tag)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${m.costPerRun.toFixed(4)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${m.monthlyApiCost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);color:var(--accent-emerald);">$${m.netBenefit.toLocaleString('en-US', { maximumFractionDigits: 0 })}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;">${m.roiMultiple.toFixed(1)}×</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Route Multi-Step Agent Calls Across 300+ Models with Automatic Failover</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Send planning turns to Claude 3.7 Sonnet / GPT-4.1 and sub-agent loops to Gemini 2.5 Flash via 1 OpenRouter API key.</div>
+            </div>
+            <a href="/go/openrouter-ai/" target="_blank" rel="noopener sponsored" data-affiliate-partner="OpenRouter Unified LLM API" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Route Agents on OpenRouter →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Agent loop: ${Math.round(totalUncachedInPerRun + totalCachedReadInPerRun + totalOutPerRun).toLocaleString()} tokens/run • Gemini Flash $${models[0].monthlyApiCost.toFixed(2)}/mo vs Claude 3.7 $${models[3].monthlyApiCost.toFixed(2)}/mo • Saves ${Math.round(monthlyHoursSaved)} eng hrs/mo.`,
+      };
+    },
+
+    cdnBandwidthCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { monthlyEdgeBandwidthTb: isNaN(num) || num <= 0 ? 45 : num };
+      }
+
+      const trafficRegion = opts.trafficRegion || 'north_america_eu';
+      const originStorage = opts.originStorage || 'aws_s3';
+
+      const edgeTb = Math.max(0.1, Number(data.monthlyEdgeBandwidthTb ?? 45));
+      const hitRatio = Math.max(10, Math.min(99.9, Number(data.cacheHitRatioPct ?? 86)));
+      const reqMillions = Math.max(1, Number(data.monthlyRequestsMillion ?? 320));
+      const originTb = Math.max(0.1, Number(data.storedOriginMediaTb ?? 6));
+
+      const edgeGb = edgeTb * 1024;
+      const originGb = originTb * 1024;
+      const cacheMissGb = edgeGb * (1 - hitRatio / 100);
+      const originEgressRate = originStorage === 'aws_s3' ? 0.09 : 0;
+      const s3OriginStorageCost = originStorage === 'aws_s3' ? originGb * 0.023 : originGb * 0.015;
+      const originMissCost = cacheMissGb * originEgressRate;
+
+      const regionMult =
+        trafficRegion === 'apac_latam' ? 1.35 : trafficRegion === 'global_blended' ? 1.15 : 1.0;
+
+      const providers = [
+        {
+          name: 'Cloudflare Pro + R2 Zero-Egress',
+          planUsd: 20,
+          edgeCost: 0,
+          reqCost: Math.max(0, reqMillions - 10) * 0.3,
+          originCost: originGb * 0.015,
+          badge: 'Zero Egress ($0/GB)',
+        },
+        {
+          name: 'Bunny.net Volume Tier + Storage',
+          planUsd: 0,
+          edgeCost: edgeGb * 0.005 * regionMult,
+          reqCost: 0,
+          originCost: originGb * 0.01 + (originStorage === 'aws_s3' ? originMissCost * 0.2 : 0),
+          badge: 'Ultra-Low $/TB',
+        },
+        {
+          name: 'AWS CloudFront + Origin Fetch',
+          planUsd: 0,
+          edgeCost: Math.max(0, edgeGb - 1024) * 0.085 * regionMult,
+          reqCost: Math.max(0, reqMillions - 10) * 1.0,
+          originCost: s3OriginStorageCost + (originStorage === 'aws_s3' ? 0 : 0),
+          badge: 'AWS Native Edge',
+        },
+        {
+          name: 'Fastly Edge CDN + Origin',
+          planUsd: 50,
+          edgeCost: edgeGb * 0.12 * regionMult,
+          reqCost: reqMillions * 0.75,
+          originCost: s3OriginStorageCost + originMissCost,
+          badge: 'Instant Purge VCL',
+        },
+      ].map((p) => {
+        const total = p.planUsd + p.edgeCost + p.reqCost + p.originCost;
+        return { ...p, total };
+      });
+
+      const cfTotal = providers[0].total;
+      const awsTotal = providers[2].total;
+      const annualSavingsVsAws = Math.max(0, (awsTotal - cfTotal) * 12);
+
+      const report = {
+        trafficRegion,
+        originStorage,
+        inputs: { edgeTb, cacheHitRatioPct: hitRatio, reqMillions, originTb },
+        cacheMissOriginFetchGb: Number(cacheMissGb.toFixed(1)),
+        annualSavingsCloudflareVsCloudFrontUsd: Number(annualSavingsVsAws.toFixed(2)),
+        providers: providers.map((p) => ({
+          provider: p.name,
+          edgeBandwidthUsd: Number(p.edgeCost.toFixed(2)),
+          requestFeesUsd: Number(p.reqCost.toFixed(2)),
+          originAndStorageUsd: Number((p.planUsd + p.originCost).toFixed(2)),
+          totalMonthlyUsd: Number(p.total.toFixed(2)),
+        })),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">CDN &amp; VIDEO BANDWIDTH FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${edgeTb} TB Edge Egress • ${hitRatio}% Cache Hit • ${reqMillions}M Requests/mo</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">SAVINGS VS CLOUDFRONT</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">Save $${annualSavingsVsAws.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">CDN Network</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Edge Egress</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Requests</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Origin/Plan</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${providers
+                  .map(
+                    (p, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(p.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(p.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.edgeCost.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.reqCost.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${(p.planUsd + p.originCost).toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${p.total.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Eliminate Per-GB CDN &amp; S3 Egress Surcharges</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Store video segments, releases &amp; static assets on Cloudflare R2 ($0.00 egress) with edge caching.</div>
+            </div>
+            <a href="/go/cloudflare-workers/" target="_blank" rel="noopener sponsored" data-affiliate-partner="Cloudflare Workers & Pages" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Deploy Zero-Egress CDN on Cloudflare →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Cloudflare+R2 $${cfTotal.toFixed(2)}/mo vs Bunny $${providers[1].total.toFixed(2)}/mo vs AWS CloudFront $${awsTotal.toFixed(2)}/mo • Saves $${annualSavingsVsAws.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr.`,
+      };
+    },
   };
 
   /* ========================================================================
@@ -6476,6 +6757,18 @@
       });
     }
 
+    function highlightPostActionUpsell(actionLabel) {
+      const upsellBox = document.querySelector('.workbench-pro-upsell');
+      const upsellMsg = document.querySelector('.workbench-pro-upsell-copy');
+      if (upsellBox) {
+        upsellBox.style.background = 'rgba(16,185,129,0.14)';
+        upsellBox.style.borderTopColor = 'rgba(16,185,129,0.55)';
+      }
+      if (upsellMsg) {
+        upsellMsg.innerHTML = `✓ ${actionLabel} — Embed this engine offline + unlock all MCP &amp; FinOps blueprints ($19 • Card or PayPal)`;
+      }
+    }
+
     const copyBtn = document.getElementById('btn-copy-output');
     if (copyBtn) {
       copyBtn.addEventListener('click', async () => {
@@ -6486,6 +6779,7 @@
             : latestDownloadPayload.content;
         try {
           await navigator.clipboard.writeText(textToCopy);
+          highlightPostActionUpsell('Output copied');
           const orig = copyBtn.textContent;
           copyBtn.textContent = '✓ Copied!';
           setTimeout(() => (copyBtn.textContent = orig), 1600);
@@ -6499,6 +6793,7 @@
     if (downloadBtn) {
       downloadBtn.addEventListener('click', () => {
         notifyInteractiveToolUse();
+        highlightPostActionUpsell('File downloaded');
         const slug = workbench.getAttribute('data-slug') || 'output';
         if (engineName === 'imageCompressorEngine' && currentCompressedDataUrl) {
           const a = document.createElement('a');
@@ -7319,6 +7614,17 @@
     const globalForm = document.getElementById('global-checkout-form');
     const globalPkgSelect = document.getElementById('global-checkout-pkg');
     const globalStatus = document.getElementById('global-checkout-status');
+    const modalTierPayPalBtn = document.getElementById('btn-modal-tier-paypal');
+
+    function syncModalTierPayPalLink() {
+      if (!modalTierPayPalBtn || !globalPkgSelect) return;
+      const pkg = globalPkgSelect.value || 'Starter MCP & FinOps Config Pack ($19 One-Time)';
+      const m = pkg.match(/\$(\d+(?:\.\d+)?)/);
+      const amt = m ? m[1] : '19';
+      modalTierPayPalBtn.href = buildPayPalCheckoutUrl(pkg, Number(amt));
+      modalTierPayPalBtn.setAttribute('data-affiliate-partner', `PayPal Checkout: Modal Tier ($${amt})`);
+      modalTierPayPalBtn.textContent = `💳 Direct PayPal / Card Checkout ($${amt}) →`;
+    }
 
     function openGlobalModal(preferredPkg) {
       if (!globalModal) return;
@@ -7330,7 +7636,12 @@
           }
         }
       }
+      syncModalTierPayPalLink();
       globalModal.style.display = 'flex';
+    }
+
+    if (globalPkgSelect) {
+      globalPkgSelect.addEventListener('change', syncModalTierPayPalLink);
     }
 
     if (openGlobalBtn) {

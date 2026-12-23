@@ -260,9 +260,14 @@ function renderFooter(depth = 0) {
         <div style="font-size:0.84rem;font-weight:700;color:var(--text-primary);margin-bottom:0.25rem;">
           Starter MCP, FinOps &amp; SaaS Blueprint Pack
         </div>
-        <p style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:0.75rem;line-height:1.4;">
-          Instant download access to all production MCP server configs, n8n workflow JSONs, and commercial starter blueprints.
+        <p style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:0.55rem;line-height:1.4;">
+          Instant download access to all ${MARKETPLACE_ITEMS.length} MCP server configs, n8n workflow JSONs, and ${TOOLS.length} offline TypeScript engines.
         </p>
+        <ul style="font-size:0.74rem;color:var(--text-primary);margin:0 0 0.75rem 0;padding-left:1.1rem;line-height:1.45;">
+          <li><strong>utilforge-pro-blueprints.json</strong> (${MARKETPLACE_ITEMS.length} production configs)</li>
+          <li><strong>${TOOLS.length} Standalone Engines</strong> (100% offline commercial rights)</li>
+          <li><strong>Instant Redirect Fulfillment</strong> + 14-day refund guarantee</li>
+        </ul>
         <a href="${escapeHtml(buildDirectPayPalUrl('Starter MCP & FinOps Config Pack ($19)', 19))}"
            target="_blank" rel="noopener"
            data-affiliate-partner="PayPal Checkout: Starter Pack ($19)"
@@ -291,6 +296,14 @@ function renderFooter(depth = 0) {
             <option value="All ${MARKETPLACE_ITEMS.length} SaaS Boilerplates, MCP Servers & n8n Workflows Bundle ($249)">All ${MARKETPLACE_ITEMS.length} Boilerplates, MCP Servers &amp; Workflows Bundle ($249)</option>
           </select>
         </div>
+        <a href="${escapeHtml(buildDirectPayPalUrl('Starter MCP & FinOps Config Pack ($19)', 19))}"
+           target="_blank" rel="noopener"
+           data-affiliate-partner="PayPal Checkout: Modal Tier ($19)"
+           class="btn btn-secondary"
+           id="btn-modal-tier-paypal"
+           style="display:block;text-align:center;width:100%;padding:0.55rem 0.85rem;font-size:0.82rem;font-weight:700;border-color:rgba(16,185,129,0.45);color:var(--accent-emerald);">
+          💳 Direct PayPal / Card Checkout ($19) →
+        </a>
         <div>
           <label for="global-checkout-email" style="display:block;font-size:0.76rem;font-weight:700;margin-bottom:0.25rem;">Your Work or Founder Email</label>
           <input type="email" id="global-checkout-email" class="control-input" required placeholder="founder@company.com" style="width:100%;" />
@@ -323,8 +336,8 @@ function renderFooter(depth = 0) {
       </div>
     </div>
   </footer>
-  <div id="sticky-conversion-bar" style="position:fixed;bottom:1.25rem;right:1.25rem;z-index:998;display:flex;align-items:center;gap:0.5rem;background:var(--bg-surface);border:1px solid rgba(16,185,129,0.45);border-radius:50px;padding:0.4rem 0.75rem 0.4rem 1rem;box-shadow:0 8px 24px rgba(0,0,0,0.35);backdrop-filter:blur(8px);">
-    <span style="font-size:0.78rem;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:0.35rem;">
+  <div id="sticky-conversion-bar" style="position:fixed;bottom:1rem;right:1rem;max-width:calc(100vw - 2rem);z-index:998;display:flex;align-items:center;gap:0.5rem;background:var(--bg-surface);border:1px solid rgba(16,185,129,0.45);border-radius:50px;padding:0.4rem 0.75rem 0.4rem 1rem;box-shadow:0 8px 24px rgba(0,0,0,0.35);backdrop-filter:blur(8px);">
+    <span style="font-size:0.78rem;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:0.35rem;white-space:nowrap;">
       <span style="color:var(--accent-emerald);">⚡</span> Pro Blueprints ($19)
     </span>
     <a href="${escapeHtml(buildDirectPayPalUrl('Starter MCP & FinOps Config Pack ($19)', 19))}"
@@ -332,7 +345,7 @@ function renderFooter(depth = 0) {
        data-affiliate-partner="PayPal Checkout: Floating Bar ($19)"
        class="btn btn-primary"
        id="floating-paypal-btn"
-       style="padding:0.32rem 0.75rem;font-size:0.76rem;font-weight:700;border-radius:50px;background:var(--accent-emerald);border-color:var(--accent-emerald);">
+       style="padding:0.32rem 0.75rem;font-size:0.76rem;font-weight:700;border-radius:50px;background:var(--accent-emerald);border-color:var(--accent-emerald);white-space:nowrap;">
       PayPal / Card →
     </a>
     <button type="button" id="btn-close-sticky-conversion" aria-label="Dismiss quick checkout bar" style="background:transparent;border:none;color:var(--text-muted);font-size:0.85rem;cursor:pointer;padding:0 0.2rem;line-height:1;">✕</button>
@@ -1550,12 +1563,15 @@ function buildMarketplaceHubHtml() {
              class="btn btn-primary"
              id="mkt-hub-starter-paypal"
              style="padding:0.68rem 1.2rem;font-size:0.9rem;font-weight:800;background:linear-gradient(135deg, #10b981 0%, #059669 100%);border-color:#059669;box-shadow:0 4px 12px rgba(16,185,129,0.3);">
-            💳 Instant PayPal Checkout ($19) →
+            💳 Instant PayPal / Card ($19) →
           </a>
           <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-secondary" style="padding:0.68rem 0.95rem;font-size:0.84rem;">
             Order by Email / Invoice
           </button>
         </div>
+      </div>
+      <div style="margin-top:0.75rem;font-size:0.74rem;color:var(--text-muted);font-family:var(--font-mono);">
+        ✓ Guest Debit/Credit Card supported (no PayPal account needed) • Instant JSON download + GitHub repo access on return
       </div>
     </section>
 
@@ -1837,10 +1853,10 @@ function buildHubPageHtml() {
              class="btn btn-primary"
              id="hub-starter-pack-cta"
              style="padding:0.75rem 1.35rem;font-size:0.95rem;font-weight:800;background:linear-gradient(135deg, #10b981 0%, #059669 100%);border-color:#059669;box-shadow:0 4px 14px rgba(16,185,129,0.35);">
-            💳 Instant PayPal Checkout ($19) →
+            💳 Instant PayPal / Card Checkout ($19) →
           </a>
           <span style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono);">
-            100% Commercial License • Instant GitHub / Zip Access
+            Guest Card Accepted • Commercial License • Instant JSON &amp; Git Access
           </span>
         </div>
       </div>

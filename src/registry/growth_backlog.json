@@ -217,6 +217,30 @@
       "estRpmUsd": "$62 – $115",
       "status": "deployed",
       "deployedDate": "2026-12-22"
+    },
+    {
+      "id": "ai-agent-workflow-cost-roi-calculator",
+      "slug": "ai-agent-workflow-cost-roi-calculator",
+      "name": "AI Agent & Multi-Step Coding Workflow Cost & ROI Calculator (Claude vs GPT-4.1 vs DeepSeek)",
+      "shortName": "AI Agent Workflow ROI Calc",
+      "category": "Fintech & Business",
+      "engine": "aiAgentWorkflowRoiEngine",
+      "estMonthlySearches": "96,000",
+      "estRpmUsd": "$64 – $118",
+      "status": "deployed",
+      "deployedDate": "2026-12-23"
+    },
+    {
+      "id": "cdn-video-streaming-bandwidth-cost-calculator",
+      "slug": "cdn-video-streaming-bandwidth-cost-calculator",
+      "name": "CDN, Video Streaming & Edge Bandwidth Cost Calculator (Cloudflare vs CloudFront vs Bunny vs Fastly)",
+      "shortName": "CDN & Video Bandwidth Calc",
+      "category": "DevOps & Cloud",
+      "engine": "cdnBandwidthCostEngine",
+      "estMonthlySearches": "84,000",
+      "estRpmUsd": "$60 – $112",
+      "status": "deployed",
+      "deployedDate": "2026-12-23"
     }
   ]
 }

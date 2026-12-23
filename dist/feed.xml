@@ -4,7 +4,7 @@
     <title>UtilForge — Developer Utilities, Cloud Cost Calculators &amp; MCP Marketplace</title>
     <link>https://getutilforge.com/</link>
     <description>Zero-Server Client-Side Data &amp; File Utilities</description>
-    <lastBuildDate>Wed, 23 Dec 2026 05:02:17 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 05:35:24 GMT</lastBuildDate>
     <item>
       <title>JSON ↔ CSV Converter &amp; Nested Flattener</title>
       <link>https://getutilforge.com/json-to-csv/</link>
@@ -342,6 +342,18 @@
       <description>Free AWS VPC NAT Gateway and cross-AZ data transfer cost calculator. Estimate NAT processing fees, PrivateLink endpoints, and S3 Gateway Endpoint savings locally.</description>
     </item>
     <item>
+      <title>AI Agent &amp; Multi-Step Coding Workflow Cost &amp; ROI Calculator (Claude vs GPT-4.1 vs DeepSeek)</title>
+      <link>https://getutilforge.com/ai-agent-workflow-cost-roi-calculator/</link>
+      <guid>https://getutilforge.com/ai-agent-workflow-cost-roi-calculator/</guid>
+      <description>Free AI agent workflow cost and ROI calculator. Model compounding multi-turn tool-call token costs, prompt cache discounts, and net engineering hours saved locally.</description>
+    </item>
+    <item>
+      <title>CDN, Video Streaming &amp; Edge Bandwidth Cost Calculator (Cloudflare vs CloudFront vs Bunny vs Fastly)</title>
+      <link>https://getutilforge.com/cdn-video-streaming-bandwidth-cost-calculator/</link>
+      <guid>https://getutilforge.com/cdn-video-streaming-bandwidth-cost-calculator/</guid>
+      <description>Free CDN and video streaming bandwidth cost calculator. Compare Cloudflare, AWS CloudFront, Bunny.net, and Fastly pricing including cache-miss origin egress fees locally.</description>
+    </item>
+    <item>
       <title>ShipStack Pro — Next.js 15 + Stripe + Supabase AI SaaS Boilerplate ($199 Lifetime)</title>
       <link>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</link>
       <guid>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</guid>
@@ -520,6 +532,12 @@
       <link>https://getutilforge.com/marketplace/ai-saas-margin-guard-mcp/</link>
       <guid>https://getutilforge.com/marketplace/ai-saas-margin-guard-mcp/</guid>
       <description>Streams token usage across OpenAI, Anthropic, and OpenRouter into per-tenant Stripe billing meters and alerts when power users push gross margins below target.</description>
+    </item>
+    <item>
+      <title>EdgeCDN FinOps &amp; R2 Cache Kit — Cut CloudFront &amp; S3 Egress Bills 85% ($49 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/cloudfront-to-cloudflare-cdn-migrator-kit/</link>
+      <guid>https://getutilforge.com/marketplace/cloudfront-to-cloudflare-cdn-migrator-kit/</guid>
+      <description>Production Terraform modules, Cloudflare Workers range-request video proxy, and R2 Sippy migration scripts to slash CDN &amp; origin egress costs by 80–90% without downtime.</description>
     </item>
   </channel>
 </rss>
