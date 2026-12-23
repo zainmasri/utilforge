@@ -193,6 +193,30 @@
       "estRpmUsd": "$65 – $125",
       "status": "deployed",
       "deployedDate": "2026-12-21"
+    },
+    {
+      "id": "ai-saas-gross-margin-unit-economics-calculator",
+      "slug": "ai-saas-gross-margin-unit-economics-calculator",
+      "name": "AI SaaS Gross Margin & Unit Economics Calculator (LLM COGS vs Pricing Tiers)",
+      "shortName": "AI SaaS Margin Calculator",
+      "category": "Fintech & Business",
+      "engine": "aiSaasMarginEngine",
+      "estMonthlySearches": "85,000",
+      "estRpmUsd": "$58 – $105",
+      "status": "deployed",
+      "deployedDate": "2026-12-22"
+    },
+    {
+      "id": "aws-vpc-nat-gateway-egress-cost-calculator",
+      "slug": "aws-vpc-nat-gateway-egress-cost-calculator",
+      "name": "AWS VPC NAT Gateway, PrivateLink & Cross-AZ Data Transfer Cost Calculator",
+      "shortName": "VPC & NAT Gateway Cost Calc",
+      "category": "DevOps & Cloud",
+      "engine": "vpcNatEgressEngine",
+      "estMonthlySearches": "78,000",
+      "estRpmUsd": "$62 – $115",
+      "status": "deployed",
+      "deployedDate": "2026-12-22"
     }
   ]
 }

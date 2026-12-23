@@ -1194,4 +1194,48 @@ export const MARKETPLACE_ITEMS = [
       2
     ),
   },
+  {
+    id: 'ai-saas-margin-guard-mcp',
+    slug: 'ai-saas-margin-guard-mcp',
+    name: 'AI Margin Guard MCP — Per-Tenant LLM Token COGS & Stripe Usage Metering',
+    shortName: 'AI Margin Guard MCP',
+    category: 'MCP Servers & Agent Skills',
+    stack: 'TypeScript • MCP SDK • Stripe Meters • OpenRouter / OpenAI',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'AI FINOPS • Protect 75%+ Margins',
+    rating: 4.9,
+    reviewsCount: 58,
+    hoursSaved: 54,
+    primaryKeyword: 'ai saas llm token cogs stripe metering mcp server',
+    headline: 'Track Real-Time Per-Customer LLM Gross Margin & Enforce Soft Quotas Inside Claude & Cursor',
+    subtitle:
+      'Streams token usage across OpenAI, Anthropic, and OpenRouter into per-tenant Stripe billing meters and alerts when power users push gross margins below target.',
+    checkoutBaseUrl: '/go/mercury-banking/',
+    features: [
+      'Automatic per-tenant LLM inference cost ledger synced to Stripe Billing usage meters',
+      'Prompt-cache hit-rate & small-model routing analyzer that cuts token COGS 40–65%',
+      'Prebuilt Slack/Webhook alerts when any account drops below 65% gross margin',
+    ],
+    previewType: 'mcp',
+    previewSnippet: JSON.stringify(
+      {
+        mcpServers: {
+          'ai-margin-guard': {
+            command: 'npx',
+            args: ['-y', '@utilforge/mcp-ai-margin-guard'],
+            env: {
+              STRIPE_API_KEY: 'rk_live_readonly',
+              MIN_GROSS_MARGIN_PCT: '70',
+            },
+          },
+        },
+      },
+      null,
+      2
+    ),
+  },
 ];

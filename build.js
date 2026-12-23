@@ -269,8 +269,11 @@ function renderFooter(depth = 0) {
            class="btn btn-primary"
            id="btn-modal-1click-paypal"
            style="display:block;text-align:center;width:100%;padding:0.55rem 0.85rem;font-size:0.84rem;font-weight:700;">
-          💳 Instant PayPal Checkout ($19) →
+          💳 Instant PayPal / Card Checkout ($19) →
         </a>
+        <div style="text-align:center;font-size:0.7rem;color:var(--text-muted);margin-top:0.4rem;">
+          Guest Debit/Credit Card supported (no PayPal account needed) • Instant JSON + GitHub access
+        </div>
       </div>
 
       <div style="text-align:center;font-size:0.72rem;color:var(--text-muted);margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">
@@ -330,7 +333,7 @@ function renderFooter(depth = 0) {
        class="btn btn-primary"
        id="floating-paypal-btn"
        style="padding:0.32rem 0.75rem;font-size:0.76rem;font-weight:700;border-radius:50px;background:var(--accent-emerald);border-color:var(--accent-emerald);">
-      Instant PayPal →
+      PayPal / Card →
     </a>
     <button type="button" id="btn-close-sticky-conversion" aria-label="Dismiss quick checkout bar" style="background:transparent;border:none;color:var(--text-muted);font-size:0.85rem;cursor:pointer;padding:0 0.2rem;line-height:1;">✕</button>
   </div>`;
@@ -553,7 +556,7 @@ function buildToolPageHtml(tool) {
           <div class="workbench-pro-upsell" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:0.75rem 1rem;background:rgba(16,185,129,0.06);border-top:1px solid rgba(16,185,129,0.25);font-size:0.82rem;">
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <span class="tool-rpm-tag" style="font-size:0.65rem;background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">$19 STARTER BLUEPRINT</span>
-              <span style="color:var(--text-primary);font-weight:600;">Run <strong>${escapeHtml(tool.shortName)}</strong> + all ${TOOLS.length} engines &amp; ${MARKETPLACE_ITEMS.length} MCP/SaaS configs offline</span>
+              <span class="workbench-pro-upsell-copy" style="color:var(--text-primary);font-weight:600;">Run <strong>${escapeHtml(tool.shortName)}</strong> + all ${TOOLS.length} engines &amp; ${MARKETPLACE_ITEMS.length} MCP/SaaS configs offline</span>
             </div>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-secondary" style="padding:0.35rem 0.7rem;font-size:0.75rem;font-weight:600;">
@@ -564,7 +567,7 @@ function buildToolPageHtml(tool) {
                  data-affiliate-partner="PayPal Checkout: ${escapeHtml(tool.shortName)} Post-Execution ($19)"
                  class="btn btn-primary"
                  style="padding:0.35rem 0.8rem;font-size:0.76rem;font-weight:700;background:var(--accent-emerald);border-color:var(--accent-emerald);">
-                💳 Instant PayPal ($19) →
+                💳 PayPal / Card ($19) →
               </a>
             </div>
           </div>
@@ -2584,6 +2587,9 @@ function buildAll() {
   const proBundle = {
     bundleName: 'UtilForge Pro MCP, SaaS Boilerplate & FinOps Blueprint Pack',
     generatedAt: new Date().toISOString(),
+    toolsCount: TOOLS.length,
+    compareCount: COMPARE_Pairs.length,
+    marketplaceCount: MARKETPLACE_ITEMS.length,
     repositoryUrl: 'https://github.com/zainmasri/utilforge',
     supportEmail: 'zainmasri123@gmail.com',
     items: MARKETPLACE_ITEMS.map((it) => ({

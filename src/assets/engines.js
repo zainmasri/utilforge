@@ -5897,6 +5897,288 @@
         summary: `${lowest.name} costs $${lowest.totalMonthly.toFixed(2)}/mo vs ${highest.name} at $${highest.totalMonthly.toFixed(2)}/mo • Potential savings: $${monthlySavings.toFixed(2)}/mo ($${(monthlySavings * 12).toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr).`,
       };
     },
+
+    aiSaasMarginEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { planPriceUsd: isNaN(num) || num <= 0 ? 29 : num };
+      }
+
+      const billingModel = opts.billingModel || 'stripe_direct';
+      const cacheHitRate = opts.cacheHitRate || 'none';
+
+      const planPriceUsd = Math.max(1, Number(data.planPriceUsd ?? 29));
+      const paidCustomers = Math.max(1, Math.round(Number(data.paidCustomers ?? 450)));
+      const freeUsers = Math.max(0, Math.round(Number(data.freeUsers ?? 2800)));
+      const avgLlmPaid = Math.max(0, Number(data.avgLlmCostPerPaidUserUsd ?? 4.8));
+      const avgLlmFree = Math.max(0, Number(data.avgLlmCostPerFreeUserUsd ?? 0.35));
+      const cloudInfra = Math.max(0, Number(data.monthlyCloudInfraUsd ?? 380));
+
+      const cacheMult = cacheHitRate === 'cached_70' ? 0.38 : cacheHitRate === 'cached_40' ? 0.62 : 1.0;
+      const grossMrr = planPriceUsd * paidCustomers;
+
+      let billingPct = 0.036;
+      let billingFixed = 0.3;
+      let billingLabel = 'Stripe Direct + Billing (3.6% + $0.30)';
+      if (billingModel === 'lemon_mor') {
+        billingPct = 0.05;
+        billingFixed = 0.5;
+        billingLabel = 'Lemon Squeezy / Paddle MoR (5.0% + $0.50)';
+      } else if (billingModel === 'annual_ach') {
+        billingPct = 0.008;
+        billingFixed = 0.0;
+        billingLabel = 'Annual ACH / Wire (0.8% capped)';
+      }
+
+      const paymentFeesUsd =
+        billingModel === 'annual_ach'
+          ? Math.min(paidCustomers * 5, grossMrr * billingPct)
+          : grossMrr * billingPct + paidCustomers * billingFixed;
+
+      const paidLlmCogs = paidCustomers * avgLlmPaid * cacheMult;
+      const freeLlmCogs = freeUsers * avgLlmFree * cacheMult;
+      const totalCogs = paymentFeesUsd + paidLlmCogs + freeLlmCogs + cloudInfra;
+      const grossProfit = grossMrr - totalCogs;
+      const grossMarginPct = grossMrr > 0 ? (grossProfit / grossMrr) * 100 : 0;
+
+      const netRevenuePerPaidSeat = planPriceUsd - (paymentFeesUsd / paidCustomers) - (cloudInfra / paidCustomers);
+      const effectivePaidLlmPerSeat = avgLlmPaid * cacheMult;
+      const breakEvenMaxLlmPerSeat = Math.max(0, netRevenuePerPaidSeat);
+      const freeUserDragPct = grossMrr > 0 ? (freeLlmCogs / grossMrr) * 100 : 0;
+
+      const marginStatus =
+        grossMarginPct >= 75
+          ? { label: 'HEALTHY (VC Benchmark ≥75%)', color: 'var(--accent-emerald)' }
+          : grossMarginPct >= 60
+          ? { label: 'MODERATE (Optimize Prompt Caching)', color: '#d97706' }
+          : { label: 'AT RISK (<60% — Add Usage Caps)', color: '#dc2626' };
+
+      const tiers = [
+        { name: 'Starter ($19/mo)', price: 19, llmMult: 0.65 },
+        { name: `Current ($${planPriceUsd}/mo)`, price: planPriceUsd, llmMult: 1.0 },
+        { name: 'Pro Team ($79/mo)', price: 79, llmMult: 2.1 },
+        { name: 'Enterprise ($299/mo)', price: 299, llmMult: 5.5 },
+      ].map((t) => {
+        const fee = billingModel === 'annual_ach' ? Math.min(5, t.price * billingPct) : t.price * billingPct + billingFixed;
+        const llm = effectivePaidLlmPerSeat * t.llmMult;
+        const infraPerSeat = cloudInfra / paidCustomers;
+        const unitCogs = fee + llm + infraPerSeat;
+        const unitProfit = t.price - unitCogs;
+        const unitMargin = t.price > 0 ? (unitProfit / t.price) * 100 : 0;
+        return { ...t, fee, llm, unitCogs, unitProfit, unitMargin };
+      });
+
+      const report = {
+        billingStack: billingLabel,
+        cacheMode: cacheHitRate,
+        monthlyRevenueUsd: Number(grossMrr.toFixed(2)),
+        cogsBreakdownUsd: {
+          paymentProcessingFees: Number(paymentFeesUsd.toFixed(2)),
+          paidUsersLlmInference: Number(paidLlmCogs.toFixed(2)),
+          freeTierLlmSubsidy: Number(freeLlmCogs.toFixed(2)),
+          cloudAndVectorInfra: Number(cloudInfra.toFixed(2)),
+          totalMonthlyCogs: Number(totalCogs.toFixed(2)),
+        },
+        grossProfitMonthlyUsd: Number(grossProfit.toFixed(2)),
+        grossMarginPct: Number(grossMarginPct.toFixed(2)),
+        annualGrossProfitRunRateUsd: Number((grossProfit * 12).toFixed(2)),
+        maxSustainableLlmSpendPerPaidSeatUsd: Number(breakEvenMaxLlmPerSeat.toFixed(2)),
+        freeTierMarginDragPct: Number(freeUserDragPct.toFixed(2)),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">AI SAAS UNIT ECONOMICS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">MRR $${grossMrr.toLocaleString()} • Gross Profit $${grossProfit.toLocaleString('en-US', { maximumFractionDigits: 0 })}/mo (${grossMarginPct.toFixed(1)}% Margin)</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">MARGIN HEALTH</span>
+              <strong style="color:${marginStatus.color};font-size:0.9rem;font-family:var(--font-mono);">${marginStatus.label}</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Pricing Tier</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Price</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Billing Fee</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">LLM COGS</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Net Unit Profit</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Gross Margin</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tiers
+                  .map(
+                    (t, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 1 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(t.name)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${t.price.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${t.fee.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${t.llm.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${t.unitProfit.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);color:${t.unitMargin >= 70 ? 'var(--accent-emerald)' : '#d97706'};">${t.unitMargin.toFixed(1)}%</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Free-Tier Subsidy Drag: $${freeLlmCogs.toFixed(2)}/mo (${freeUserDragPct.toFixed(1)}% of MRR)</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Keep SaaS cash reserves in Mercury Treasury (up to 5.19% yield) and claim a $250 founder bonus.</div>
+            </div>
+            <a href="/go/mercury-banking/" target="_blank" rel="noopener sponsored" data-affiliate-partner="Mercury Startup Banking" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Claim $250 Mercury Bonus →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Gross Margin: ${grossMarginPct.toFixed(1)}% ($${grossProfit.toFixed(0)}/mo profit on $${grossMrr.toLocaleString()} MRR) • Free-tier LLM cost: $${freeLlmCogs.toFixed(0)}/mo • Break-even LLM cap: $${breakEvenMaxLlmPerSeat.toFixed(2)}/seat.`,
+      };
+    },
+
+    vpcNatEgressEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { monthlyNatProcessedGb: isNaN(num) || num <= 0 ? 8500 : num };
+      }
+
+      const optMode = opts.optimizationMode || 'baseline_nat';
+      const regionProfile = opts.regionProfile || 'us_east';
+
+      const natGateways = Math.max(0, Math.round(Number(data.natGatewaysCount ?? 3)));
+      const natGb = Math.max(0, Number(data.monthlyNatProcessedGb ?? 8500));
+      const crossAzGb = Math.max(0, Number(data.crossAzTrafficGb ?? 12000));
+      const interfaceEndpoints = Math.max(0, Math.round(Number(data.interfaceEndpointsCount ?? 4)));
+      const egressGb = Math.max(0, Number(data.internetEgressGb ?? 4000));
+
+      const regionRates = {
+        us_east: { natHourly: 0.045, natPerGb: 0.045, egressPerGb: 0.09, azPerGb: 0.02, epHourly: 0.01, label: 'US East / US West' },
+        eu_west: { natHourly: 0.048, natPerGb: 0.048, egressPerGb: 0.09, azPerGb: 0.02, epHourly: 0.011, label: 'EU Ireland / Frankfurt' },
+        ap_south: { natHourly: 0.062, natPerGb: 0.062, egressPerGb: 0.114, azPerGb: 0.02, epHourly: 0.013, label: 'AP Tokyo / Singapore' },
+      }[regionProfile] || { natHourly: 0.045, natPerGb: 0.045, egressPerGb: 0.09, azPerGb: 0.02, epHourly: 0.01, label: 'US East / US West' };
+
+      function calcScenario(natCount, natDataGb, azGb, epCount, outEgressGb, r2GbCost) {
+        const natHourlyCost = natCount * regionRates.natHourly * 730;
+        const natDataCost = natDataGb * regionRates.natPerGb;
+        const crossAzCost = azGb * regionRates.azPerGb;
+        const privateLinkCost = epCount * regionRates.epHourly * 730 + (natDataGb * 0.15) * 0.01;
+        const internetEgressCost = Math.max(0, outEgressGb - 100) * regionRates.egressPerGb + r2GbCost;
+        const total = natHourlyCost + natDataCost + crossAzCost + privateLinkCost + internetEgressCost;
+        return { natHourlyCost, natDataCost, crossAzCost, privateLinkCost, internetEgressCost, total };
+      }
+
+      const baseline = calcScenario(natGateways, natGb, crossAzGb, interfaceEndpoints, egressGb, 0);
+      const withGatewayEndpoints = calcScenario(natGateways, natGb * 0.55, crossAzGb, interfaceEndpoints, egressGb, 0);
+      const withR2AndIpv6 = calcScenario(Math.min(1, natGateways), natGb * 0.15, crossAzGb * 0.4, Math.max(0, interfaceEndpoints - 2), egressGb * 0.15, 0);
+
+      const active =
+        optMode === 'r2_ipv6_egress'
+          ? withR2AndIpv6
+          : optMode === 'gateway_endpoints'
+          ? withGatewayEndpoints
+          : baseline;
+
+      const monthlySavingsVsBaseline = Math.max(0, baseline.total - withR2AndIpv6.total);
+
+      const scenarios = [
+        { name: 'IPv6 Egress-Only + Cloudflare R2 Zero-Egress', ...withR2AndIpv6, badge: 'Optimal FinOps' },
+        { name: 'Add Free S3/DynamoDB VPC Gateway Endpoints', ...withGatewayEndpoints, badge: 'Quick Terraform Win' },
+        { name: 'Baseline Multi-AZ NAT Gateways (Unoptimized)', ...baseline, badge: 'Current Baseline' },
+      ];
+
+      const report = {
+        region: regionRates.label,
+        selectedArchitecture: optMode,
+        inputs: { natGateways, natGb, crossAzGb, interfaceEndpoints, egressGb },
+        activeMonthlyTotalUsd: Number(active.total.toFixed(2)),
+        baselineMonthlyTotalUsd: Number(baseline.total.toFixed(2)),
+        maxAnnualSavingsUsd: Number((monthlySavingsVsBaseline * 12).toFixed(2)),
+        scenarios: scenarios.map((s) => ({
+          architecture: s.name,
+          natFixedUsd: Number(s.natHourlyCost.toFixed(2)),
+          natProcessingUsd: Number(s.natDataCost.toFixed(2)),
+          crossAzUsd: Number(s.crossAzCost.toFixed(2)),
+          privateLinkUsd: Number(s.privateLinkCost.toFixed(2)),
+          internetEgressUsd: Number(s.internetEgressCost.toFixed(2)),
+          totalMonthlyUsd: Number(s.total.toFixed(2)),
+        })),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">AWS VPC NETWORKING FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${escapeHtml(regionRates.label)} • ${natGateways} NAT GWs • ${natGb.toLocaleString()} GB NAT + ${egressGb.toLocaleString()} GB Egress</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">MAX ANNUAL SAVINGS</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">Save $${(monthlySavingsVsBaseline * 12).toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">VPC Architecture</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">NAT Fixed+Data</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Cross-AZ</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Internet Egress</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${scenarios
+                  .map(
+                    (s, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(s.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(s.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${(s.natHourlyCost + s.natDataCost).toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${s.crossAzCost.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${s.internetEgressCost.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${s.total.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Eliminate $0.09/GB Egress &amp; NAT Gateway Processing Surcharges</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Offload static assets, logs &amp; AI artifacts to Cloudflare R2 ($0 egress) and Cloudflare Tunnels.</div>
+            </div>
+            <a href="/go/cloudflare-workers/" target="_blank" rel="noopener sponsored" data-affiliate-partner="Cloudflare Workers & Pages" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Cut Egress Fees on Cloudflare →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Active VPC Bill: $${active.total.toFixed(2)}/mo vs Baseline $${baseline.total.toFixed(2)}/mo • Switching to IPv6 + R2 Zero-Egress saves $${monthlySavingsVsBaseline.toFixed(2)}/mo ($${(monthlySavingsVsBaseline * 12).toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr).`,
+      };
+    },
   };
 
   /* ========================================================================
@@ -6124,6 +6406,10 @@
       if (!hasTrackedToolUse) {
         hasTrackedToolUse = true;
         document.dispatchEvent(new CustomEvent('uf:tool_use'));
+        const upsellMsg = document.querySelector('.workbench-pro-upsell-copy');
+        if (upsellMsg) {
+          upsellMsg.innerHTML = '✓ Calculation active — Export standalone offline TypeScript engine + all MCP/FinOps blueprints';
+        }
       }
     }
 
@@ -6148,6 +6434,7 @@
     const shareBtn = document.getElementById('btn-share-permalink');
     if (shareBtn) {
       shareBtn.addEventListener('click', async () => {
+        notifyInteractiveToolUse();
         try {
           const url = new URL(window.location.href);
           if (inputEl && inputEl.value) {
@@ -6174,6 +6461,7 @@
     const embedBtn = document.getElementById('btn-embed-widget');
     if (embedBtn) {
       embedBtn.addEventListener('click', async () => {
+        notifyInteractiveToolUse();
         try {
           const cleanUrl = window.location.origin + window.location.pathname;
           const title = document.title.split('|')[0].trim();
@@ -6191,6 +6479,7 @@
     const copyBtn = document.getElementById('btn-copy-output');
     if (copyBtn) {
       copyBtn.addEventListener('click', async () => {
+        notifyInteractiveToolUse();
         const textToCopy =
           engineName === 'imageCompressorEngine'
             ? currentCompressedDataUrl
@@ -6209,6 +6498,7 @@
     const downloadBtn = document.getElementById('btn-download-output');
     if (downloadBtn) {
       downloadBtn.addEventListener('click', () => {
+        notifyInteractiveToolUse();
         const slug = workbench.getAttribute('data-slug') || 'output';
         if (engineName === 'imageCompressorEngine' && currentCompressedDataUrl) {
           const a = document.createElement('a');
@@ -6560,8 +6850,17 @@
       }
     }
 
+    let hasTrackedMatrixUse = false;
+    function notifyMatrixUse() {
+      if (!hasTrackedMatrixUse) {
+        hasTrackedMatrixUse = true;
+        document.dispatchEvent(new CustomEvent('uf:tool_use'));
+      }
+    }
+
     if (shareMatrixBtn) {
       shareMatrixBtn.addEventListener('click', async () => {
+        notifyMatrixUse();
         const u = new URL('https://getutilforge.com' + window.location.pathname);
         const v1 = Number(s1 ? s1.value : 50);
         const v2 = Number(s2 ? s2.value : 30);
@@ -6588,8 +6887,8 @@
       });
     }
 
-    if (s1) s1.addEventListener('input', updateView);
-    if (s2) s2.addEventListener('input', updateView);
+    if (s1) s1.addEventListener('input', () => { notifyMatrixUse(); updateView(); });
+    if (s2) s2.addEventListener('input', () => { notifyMatrixUse(); updateView(); });
     updateView();
   }
 
@@ -6703,6 +7002,12 @@
 
       const isSidebar = container.classList.contains('ad-slot-sidebar');
       const offer = pickContextualFallbackOffer();
+      const starterPayPalUrl =
+        'https://www.paypal.com/cgi-bin/webscr?cmd=_xclick' +
+        '&business=' + encodeURIComponent('zainmasri123@gmail.com') +
+        '&item_name=' + encodeURIComponent('UtilForge — Starter MCP & FinOps Config Pack ($19)') +
+        '&amount=19.00&currency_code=USD&no_shipping=1' +
+        '&return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=success');
       const fallbackDiv = document.createElement('div');
       fallbackDiv.className = 'ad-fallback-banner';
       fallbackDiv.style.cssText = isSidebar
@@ -6713,15 +7018,12 @@
         ? `
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span class="tool-rpm-tag" style="font-size:0.64rem;background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">${offer.badge}</span>
-            <button type="button" data-open-sponsor-modal="Sitewide Sticky Sidebar Sponsor Slot ($99/mo)" style="background:none;border:none;font-family:var(--font-mono);font-size:0.65rem;color:var(--accent-primary);cursor:pointer;text-decoration:underline;padding:0;">Sponsor Slot ($99/mo)</button>
+            <button type="button" data-open-sponsor-modal="Sitewide Sticky Sidebar Sponsor Slot ($99/mo)" style="background:none;border:none;font-family:var(--font-mono);font-size:0.65rem;color:var(--accent-primary);cursor:pointer;text-decoration:underline;padding:0;">Sponsor ($99/mo)</button>
           </div>
           <div style="font-size:0.9rem;font-weight:800;color:var(--text-primary);line-height:1.3;">${offer.title}</div>
           <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.4;">${offer.sub}</div>
           <a href="${offer.href}" target="_blank" rel="noopener sponsored" data-affiliate-partner="${offer.partner}" class="btn btn-primary" style="width:100%;text-align:center;padding:0.5rem 0.75rem;font-size:0.8rem;">${offer.cta}</a>
-          <div style="border-top:1px dashed var(--border-subtle);padding-top:0.5rem;margin-top:0.15rem;display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;">
-            <span style="color:var(--text-muted);">Want all 400+ pages &amp; 52 engines?</span>
-            <button type="button" data-open-sponsor-modal="Full UtilForge Factory + 52 Engines Source Code ($149 Lifetime)" style="background:none;border:none;font-weight:700;color:var(--accent-primary);cursor:pointer;padding:0;">Buy Factory ($149) →</button>
-          </div>
+          <a href="${starterPayPalUrl}" target="_blank" rel="noopener" data-affiliate-partner="PayPal Checkout: AdFallback Sidebar ($19 Starter)" class="btn btn-secondary" style="width:100%;text-align:center;padding:0.45rem 0.75rem;font-size:0.76rem;font-weight:700;border-color:rgba(16,185,129,0.45);color:var(--accent-emerald);">💳 Get 56+ Engines &amp; MCP Pack ($19) →</a>
         `
         : `
           <div style="display:flex;flex-direction:column;gap:0.18rem;flex:1;min-width:240px;">
@@ -6733,7 +7035,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
             <a href="${offer.href}" target="_blank" rel="noopener sponsored" data-affiliate-partner="${offer.partner}" class="btn btn-primary" style="padding:0.42rem 0.85rem;font-size:0.78rem;white-space:nowrap;">${offer.cta}</a>
-            <button type="button" data-open-sponsor-modal="Sitewide Leaderboard / Sticky Sidebar Sponsor Slot ($99/mo)" class="btn btn-secondary" style="padding:0.42rem 0.7rem;font-size:0.74rem;white-space:nowrap;">⚡ Sponsor ($99/mo)</button>
+            <a href="${starterPayPalUrl}" target="_blank" rel="noopener" data-affiliate-partner="PayPal Checkout: AdFallback Banner ($19 Starter)" class="btn btn-secondary" style="padding:0.42rem 0.75rem;font-size:0.74rem;font-weight:700;white-space:nowrap;border-color:rgba(16,185,129,0.45);color:var(--accent-emerald);">💳 Pro Pack ($19)</a>
           </div>
         `;
 
@@ -6799,7 +7101,10 @@
           multipleOutEl.textContent = `${multiple}× Instant ROI vs. building from scratch`;
         }
       }
-      if (rateSlider) rateSlider.addEventListener('input', updateRoi);
+      if (rateSlider) rateSlider.addEventListener('input', () => {
+        document.dispatchEvent(new CustomEvent('uf:tool_use'));
+        updateRoi();
+      });
       updateRoi();
     }
 
@@ -6829,6 +7134,7 @@
     const previewPre = document.getElementById('mkt-snippet-pre');
     if (copyPreviewBtn && previewPre) {
       copyPreviewBtn.addEventListener('click', async () => {
+        document.dispatchEvent(new CustomEvent('uf:tool_use'));
         try {
           await navigator.clipboard.writeText(previewPre.textContent || '');
           const orig = copyPreviewBtn.textContent;

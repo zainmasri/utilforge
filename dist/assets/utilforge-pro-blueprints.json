@@ -1,6 +1,9 @@
 {
   "bundleName": "UtilForge Pro MCP, SaaS Boilerplate & FinOps Blueprint Pack",
-  "generatedAt": "2026-12-21T17:22:27.415Z",
+  "generatedAt": "2026-12-23T05:02:17.125Z",
+  "toolsCount": 56,
+  "compareCount": 361,
+  "marketplaceCount": 30,
   "repositoryUrl": "https://github.com/zainmasri/utilforge",
   "supportEmail": "zainmasri123@gmail.com",
   "items": [
@@ -364,6 +367,18 @@
         "Terraform + Docker Compose stacks for DigitalOcean, Hetzner, or AWS deployment"
       ],
       "blueprint": "{\n  \"otelCollector\": \"otel/opentelemetry-collector-contrib:latest\",\n  \"storageEngine\": \"ClickHouse 24.x (ZSTD_19 + 30d TTL)\",\n  \"dashboards\": [\n    \"HTTP Latency & p99\",\n    \"K8s Pod Saturation\",\n    \"Structured Log Explorer\"\n  ],\n  \"estimatedCostSavingsPct\": 88\n}"
+    },
+    {
+      "slug": "ai-saas-margin-guard-mcp",
+      "name": "AI Margin Guard MCP — Per-Tenant LLM Token COGS & Stripe Usage Metering",
+      "category": "MCP Servers & Agent Skills",
+      "stack": "TypeScript • MCP SDK • Stripe Meters • OpenRouter / OpenAI",
+      "features": [
+        "Automatic per-tenant LLM inference cost ledger synced to Stripe Billing usage meters",
+        "Prompt-cache hit-rate & small-model routing analyzer that cuts token COGS 40–65%",
+        "Prebuilt Slack/Webhook alerts when any account drops below 65% gross margin"
+      ],
+      "blueprint": "{\n  \"mcpServers\": {\n    \"ai-margin-guard\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-ai-margin-guard\"\n      ],\n      \"env\": {\n        \"STRIPE_API_KEY\": \"rk_live_readonly\",\n        \"MIN_GROSS_MARGIN_PCT\": \"70\"\n      }\n    }\n  }\n}"
     }
   ]
 }

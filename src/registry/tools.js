@@ -3496,6 +3496,167 @@ server: cloudflare`,
       },
     ],
   },
+  {
+    id: 'ai-saas-gross-margin-unit-economics-calculator',
+    slug: 'ai-saas-gross-margin-unit-economics-calculator',
+    name: 'AI SaaS Gross Margin & Unit Economics Calculator (LLM COGS vs Pricing Tiers)',
+    shortName: 'AI SaaS Margin Calculator',
+    category: 'Fintech & Business',
+    partnerSlug: 'mercury-banking',
+    engine: 'aiSaasMarginEngine',
+    primaryKeyword: 'ai saas gross margin calculator llm unit economics',
+    secondaryKeywords: [
+      'saas cogs margin pricing tier calculator',
+      'ai wrapper profitability break even users',
+      'llm token cost per active user margin model',
+      'stripe fees vs merchant of record unit economics',
+    ],
+    estMonthlySearches: '85,000',
+    estRpmUsd: '$58 – $105',
+    competitionLevel: 'Low',
+    headline: 'Calculate True AI SaaS Gross Margin, Per-Seat LLM COGS & Heavy-User Break-Even Caps',
+    subtitle:
+      'Model your exact SaaS gross margin after LLM inference tokens, vector DB / Postgres hosting, Stripe or Merchant-of-Record fees, and power-user skew—so unlimited AI plans never bleed cash.',
+    metaDescription:
+      'Free AI SaaS gross margin and unit economics calculator. Model LLM token COGS, cloud infra, payment processing fees, and power-user break-even thresholds locally.',
+    badge: 'AI SaaS FinOps & Unit Economics',
+    options: [
+      {
+        id: 'billingModel',
+        label: 'Payment & Tax Billing Stack',
+        type: 'select',
+        value: 'stripe_direct',
+        choices: [
+          { value: 'stripe_direct', label: 'Stripe Standard (2.9% + $0.30 + 0.7% Billing)' },
+          { value: 'lemon_mor', label: 'Merchant of Record — Lemon Squeezy / Paddle (5.0% + $0.50)' },
+          { value: 'annual_ach', label: 'Annual Invoicing / ACH Wire (~0.8% Cap $5)' },
+        ],
+      },
+      {
+        id: 'cacheHitRate',
+        label: 'Prompt Caching & Semantic Routing',
+        type: 'select',
+        value: 'none',
+        choices: [
+          { value: 'none', label: 'No Caching (100% Full LLM Inference Cost)' },
+          { value: 'cached_40', label: '40% Prompt Cache + Small-Model Routing (-38% COGS)' },
+          { value: 'cached_70', label: '70% Hybrid Cache + DeepSeek/Flash Routing (-62% COGS)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        planPriceUsd: 29,
+        paidCustomers: 450,
+        freeUsers: 2800,
+        avgLlmCostPerPaidUserUsd: 4.8,
+        avgLlmCostPerFreeUserUsd: 0.35,
+        monthlyCloudInfraUsd: 380,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Select your payment processor or Merchant-of-Record fee structure (Stripe Billing, Lemon Squeezy, or ACH).',
+      'Toggle prompt caching and small-model routing efficiency to measure COGS reduction.',
+      'Enter your subscription price, paid vs. free user counts, per-user LLM spend, and fixed cloud infrastructure bill.',
+      'Inspect true SaaS gross margin %, net profit, free-tier drag, and max sustainable queries per paid seat.',
+    ],
+    faqs: [
+      {
+        q: 'What is a healthy gross margin for an AI SaaS product?',
+        a: 'Traditional B2B SaaS targets 78–85% gross margin, while AI-native SaaS typically operates between 60–75% due to recurring LLM API inference and vector database COGS. Falling below 55% usually signals unpriced power-user usage or lack of prompt caching.',
+      },
+      {
+        q: 'How does free-tier LLM usage impact AI SaaS unit economics?',
+        a: 'Even $0.35/month per free user across 3,000 free accounts adds $1,050/month in direct COGS—reducing gross margin by 8+ percentage points on a $13K MRR product unless free users are routed to ultra-low-cost models like Gemini Flash or GPT-4o Mini.',
+      },
+      {
+        q: 'How can founders protect AI SaaS margins without hurting conversion?',
+        a: 'Combine credit-based soft caps, prompt prefix caching (saving 50–90% on system instructions), tiered model routing (sending simple tasks to fast small models), and annual billing discounts stored in high-yield treasury accounts.',
+      },
+    ],
+  },
+  {
+    id: 'aws-vpc-nat-gateway-egress-cost-calculator',
+    slug: 'aws-vpc-nat-gateway-egress-cost-calculator',
+    name: 'AWS VPC NAT Gateway, PrivateLink & Cross-AZ Data Transfer Cost Calculator',
+    shortName: 'VPC & NAT Gateway Cost Calc',
+    category: 'DevOps & Cloud',
+    partnerSlug: 'cloudflare-workers',
+    engine: 'vpcNatEgressEngine',
+    primaryKeyword: 'aws nat gateway cost calculator cross az data transfer',
+    secondaryKeywords: [
+      'aws vpc nat gateway pricing calculator per gb',
+      'aws cross az data transfer cost estimator',
+      'privatelink interface endpoint vs s3 gateway endpoint cost',
+      'eliminate aws nat gateway egress bill',
+    ],
+    estMonthlySearches: '78,000',
+    estRpmUsd: '$62 – $115',
+    competitionLevel: 'Low',
+    headline: 'Audit Hidden AWS NAT Gateway, Cross-AZ Replication & PrivateLink Networking Bills',
+    subtitle:
+      'Quantify exact monthly AWS VPC networking surcharges across NAT Gateways ($0.045/GB), cross-AZ EC2/RDS traffic ($0.02/GB), PrivateLink endpoints, and internet egress—plus zero-egress optimization savings.',
+    metaDescription:
+      'Free AWS VPC NAT Gateway and cross-AZ data transfer cost calculator. Estimate NAT processing fees, PrivateLink endpoints, and S3 Gateway Endpoint savings locally.',
+    badge: 'AWS VPC Networking FinOps',
+    options: [
+      {
+        id: 'optimizationMode',
+        label: 'VPC Cost Optimization Architecture',
+        type: 'select',
+        value: 'baseline_nat',
+        choices: [
+          { value: 'baseline_nat', label: 'Standard Multi-AZ NAT Gateways (No Gateway Endpoints)' },
+          { value: 'gateway_endpoints', label: 'Add Free S3/DynamoDB VPC Gateway Endpoints (-45% NAT Data)' },
+          { value: 'r2_ipv6_egress', label: 'IPv6 Egress-Only + Cloudflare R2 Zero-Egress (-80% Network Bill)' },
+        ],
+      },
+      {
+        id: 'regionProfile',
+        label: 'AWS Region Pricing Tier',
+        type: 'select',
+        value: 'us_east',
+        choices: [
+          { value: 'us_east', label: 'US East / US West ($0.045/hr NAT, $0.09/GB Egress)' },
+          { value: 'eu_west', label: 'EU Ireland / Frankfurt ($0.048/hr NAT, $0.09/GB Egress)' },
+          { value: 'ap_south', label: 'AP Tokyo / Singapore ($0.062/hr NAT, $0.114/GB Egress)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        natGatewaysCount: 3,
+        monthlyNatProcessedGb: 8500,
+        crossAzTrafficGb: 12000,
+        interfaceEndpointsCount: 4,
+        internetEgressGb: 4000,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Choose your current or target VPC optimization architecture (Baseline NAT, S3 Gateway Endpoints, or IPv6 + Cloudflare R2).',
+      'Select your primary AWS deployment region pricing profile.',
+      'Enter your NAT Gateway count, monthly GB processed through NAT, cross-AZ GB traffic, PrivateLink endpoints, and internet egress.',
+      'Compare baseline monthly VPC networking spend against optimized architectures and annual savings.',
+    ],
+    faqs: [
+      {
+        q: 'Why do AWS NAT Gateways get so expensive in production?',
+        a: 'In addition to $32.85/month per NAT Gateway ($98.55/mo across 3 Availability Zones), AWS charges $0.045/GB for every gigabyte processed—even when pulling Docker images from ECR or reading objects from S3 in the same region unless VPC Gateway Endpoints are configured.',
+      },
+      {
+        q: 'How much does an S3 or DynamoDB VPC Gateway Endpoint cost?',
+        a: 'AWS VPC Gateway Endpoints for Amazon S3 and DynamoDB are $0.00/hour and $0.00/GB—completely free. Adding them to your private route tables immediately eliminates $0.045/GB NAT Gateway processing charges on all S3 and DynamoDB traffic.',
+      },
+      {
+        q: 'How is Cross-AZ data transfer billed on AWS?',
+        a: 'Traffic crossing Availability Zones inside the same VPC (such as microservice calls, Kafka brokers, or Multi-AZ RDS/Redis reads) is billed $0.01/GB egress in the source AZ plus $0.01/GB ingress in the destination AZ—totaling $0.02/GB for round-trip replication.',
+      },
+    ],
+  },
 ];
 
 
