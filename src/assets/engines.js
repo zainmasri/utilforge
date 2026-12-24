@@ -6460,6 +6460,304 @@
         summary: `Cloudflare+R2 $${cfTotal.toFixed(2)}/mo vs Bunny $${providers[1].total.toFixed(2)}/mo vs AWS CloudFront $${awsTotal.toFixed(2)}/mo • Saves $${annualSavingsVsAws.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr.`,
       };
     },
+
+    cloudCommitmentEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { monthlyOnDemandComputeUsd: isNaN(num) || num <= 0 ? 18500 : num };
+      }
+
+      const cloudProvider = opts.cloudProvider || 'aws';
+      const workloadStability = opts.workloadStability || 'steady_75';
+
+      const onDemandMonthly = Math.max(100, Number(data.monthlyOnDemandComputeUsd ?? 18500));
+      const steadyPct = Math.max(10, Math.min(100, Number(data.steadyStateBaselinePct ?? 72)));
+      const burstSpotPct = Math.max(0, Math.min(100 - steadyPct, Number(data.faultTolerantBurstPct ?? 18)));
+      const costOfCapitalPct = Math.max(0, Math.min(25, Number(data.annualCostOfCapitalPct ?? 8)));
+
+      const stabilityFactor =
+        workloadStability === 'hyper_growth' ? 0.92 : workloadStability === 'flat_90' ? 1.0 : 0.96;
+
+      const disc1YrNoUpfront = cloudProvider === 'gcp' ? 0.37 : cloudProvider === 'azure' ? 0.34 : 0.35;
+      const disc1YrAllUpfront = cloudProvider === 'gcp' ? 0.42 : cloudProvider === 'azure' ? 0.39 : 0.40;
+      const disc3YrCompute = cloudProvider === 'gcp' ? 0.55 : cloudProvider === 'azure' ? 0.52 : 0.54;
+      const spotDiscount = 0.72;
+
+      const committedShare = (steadyPct / 100) * stabilityFactor;
+      const spotShare = burstSpotPct / 100;
+      const remainingOnDemandShare = Math.max(0, 1 - committedShare - spotShare);
+
+      const plans = [
+        {
+          name: '100% On-Demand (Baseline)',
+          commitment: 'None (Hourly)',
+          monthlyEffectiveUsd: onDemandMonthly,
+          upfrontCashUsd: 0,
+          breakEvenMonths: 0,
+          badge: 'Max Flexibility',
+        },
+        {
+          name: '1-Yr Savings Plan (No Upfront) + Spot',
+          commitment: '12 Months ($0 Upfront)',
+          monthlyEffectiveUsd:
+            onDemandMonthly * (committedShare * (1 - disc1YrNoUpfront) + spotShare * (1 - spotDiscount) + remainingOnDemandShare),
+          upfrontCashUsd: 0,
+          breakEvenMonths: 1,
+          badge: 'Best Liquidity',
+        },
+        {
+          name: '1-Yr All-Upfront RI + Spot Hybrid',
+          commitment: '12 Months (Prepaid)',
+          monthlyEffectiveUsd:
+            onDemandMonthly * (committedShare * (1 - disc1YrAllUpfront) + spotShare * (1 - spotDiscount) + remainingOnDemandShare),
+          upfrontCashUsd: onDemandMonthly * committedShare * (1 - disc1YrAllUpfront) * 12,
+          breakEvenMonths: Math.ceil(12 * (1 - disc1YrAllUpfront)),
+          badge: 'Balanced 1-Yr',
+        },
+        {
+          name: '3-Yr Compute Savings Plan + Spot',
+          commitment: '36 Months (Partial Upfront)',
+          monthlyEffectiveUsd:
+            onDemandMonthly * (committedShare * (1 - disc3YrCompute) + spotShare * (1 - spotDiscount) + remainingOnDemandShare),
+          upfrontCashUsd: onDemandMonthly * committedShare * (1 - disc3YrCompute) * 18,
+          breakEvenMonths: Math.ceil(36 * (1 - disc3YrCompute)),
+          badge: 'Lowest Unit Rate',
+        },
+        {
+          name: 'DigitalOcean / Hetzner Dedicated Fleet',
+          commitment: 'Month-to-Month Fixed',
+          monthlyEffectiveUsd: onDemandMonthly * 0.42,
+          upfrontCashUsd: 0,
+          breakEvenMonths: 1,
+          badge: 'Zero Lock-In',
+        },
+      ].map((p) => {
+        const annualGrossSavings = Math.max(0, (onDemandMonthly - p.monthlyEffectiveUsd) * 12);
+        const capitalOpportunityCost = p.upfrontCashUsd * (costOfCapitalPct / 100);
+        const netAnnualSavings = Math.max(0, annualGrossSavings - capitalOpportunityCost);
+        const savingsPct = onDemandMonthly > 0 ? ((onDemandMonthly - p.monthlyEffectiveUsd) / onDemandMonthly) * 100 : 0;
+        return { ...p, annualGrossSavings, netAnnualSavings, savingsPct };
+      });
+
+      const recommended = plans[1];
+      const report = {
+        cloudProvider,
+        workloadStability,
+        inputs: { onDemandMonthly, steadyPct, burstSpotPct, costOfCapitalPct },
+        plans: plans.map((p) => ({
+          strategy: p.name,
+          commitment: p.commitment,
+          effectiveMonthlyUsd: Number(p.monthlyEffectiveUsd.toFixed(2)),
+          upfrontCashOutlayUsd: Number(p.upfrontCashUsd.toFixed(2)),
+          netAnnualSavingsAfterCapitalCostUsd: Number(p.netAnnualSavings.toFixed(2)),
+          discountVsOnDemandPct: Number(p.savingsPct.toFixed(1)),
+          breakEvenMonth: p.breakEvenMonths,
+        })),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">CLOUD COMMITMENT FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">$${onDemandMonthly.toLocaleString()}/mo On-Demand • ${steadyPct}% Steady + ${burstSpotPct}% Spot</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">1-YR NO-UPFRONT NET SAVINGS</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">Save $${recommended.netAnnualSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Commitment Strategy</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Effective / Mo</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Upfront Cash</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Net Annual Savings</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Discount</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${plans
+                  .map(
+                    (p, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 1 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(p.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(p.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.monthlyEffectiveUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.upfrontCashUsd.toLocaleString('en-US', { maximumFractionDigits: 0 })}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);color:var(--accent-emerald);">$${p.netAnnualSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;">-${p.savingsPct.toFixed(1)}%</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Cut Compute Bills 50%+ Without 3-Year Cloud Lock-In</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Compare predictable dedicated Droplets &amp; Managed Kubernetes with $200 free 60-day credit on DigitalOcean.</div>
+            </div>
+            <a href="/go/digitalocean-cloud/" target="_blank" rel="noopener sponsored" data-affiliate-partner="DigitalOcean Cloud & GPUs" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Claim $200 DigitalOcean Credit →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `1-Yr No-Upfront + Spot cuts $${onDemandMonthly.toLocaleString()}/mo to $${recommended.monthlyEffectiveUsd.toFixed(0)}/mo (-${recommended.savingsPct.toFixed(1)}% / $${recommended.netAnnualSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr net savings).`,
+      };
+    },
+
+    eventStreamingCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { dailyIngestGb: isNaN(num) || num <= 0 ? 120 : num };
+      }
+
+      const replicationMode = opts.replicationMode || 'multi_az_3x';
+      const consumerFanout = Math.max(1, Number(opts.consumerFanout || 2));
+
+      const dailyIngestGb = Math.max(0.5, Number(data.dailyIngestGb ?? 120));
+      const avgPayloadKb = Math.max(0.2, Number(data.avgMessageSizeKb ?? 4));
+      const retentionDays = Math.max(1, Math.min(90, Number(data.retentionDays ?? 7)));
+      const partitionsCount = Math.max(1, Number(data.partitionsCount ?? 24));
+
+      const monthlyIngestGb = dailyIngestGb * 30;
+      const monthlyEgressGb = monthlyIngestGb * consumerFanout;
+      const totalMessagesMillions = (monthlyIngestGb * 1024 * 1024) / avgPayloadKb / 1e6;
+      const storedGb = dailyIngestGb * retentionDays * (replicationMode === 'multi_az_3x' ? 3 : 1);
+      const crossAzMult = replicationMode === 'multi_az_3x' ? 1 : 0;
+
+      const brokers = [
+        {
+          name: 'Cloudflare Queues (Workers Native)',
+          baseClusterUsd: 5,
+          throughputUsd: Math.max(0, totalMessagesMillions - 1) * 0.4 * 3,
+          storageUsd: 0,
+          networkEgressUsd: 0,
+          badge: '$0 Egress / Serverless',
+        },
+        {
+          name: 'AWS SQS + SNS Fan-Out (Standard)',
+          baseClusterUsd: 0,
+          throughputUsd: totalMessagesMillions * (0.4 + 0.5 * consumerFanout),
+          storageUsd: 0,
+          networkEgressUsd: monthlyEgressGb * 0.01 * crossAzMult,
+          badge: 'Zero Broker Ops',
+        },
+        {
+          name: 'AWS MSK (Managed Kafka + EBS)',
+          baseClusterUsd: Math.max(2, Math.ceil(partitionsCount / 16)) * 155,
+          throughputUsd: 0,
+          storageUsd: storedGb * 0.1,
+          networkEgressUsd: (monthlyIngestGb * 2 * crossAzMult + monthlyEgressGb * 0.5) * 0.01,
+          badge: 'Apache Kafka Native',
+        },
+        {
+          name: 'Confluent Cloud (Dedicated / Basic)',
+          baseClusterUsd: partitionsCount * 3.6 + 120,
+          throughputUsd: monthlyIngestGb * 0.11 + monthlyEgressGb * 0.11,
+          storageUsd: storedGb * 0.1,
+          networkEgressUsd: monthlyEgressGb * 0.05,
+          badge: 'Managed Schema + Connect',
+        },
+      ].map((b) => {
+        const total = b.baseClusterUsd + b.throughputUsd + b.storageUsd + b.networkEgressUsd;
+        return { ...b, total };
+      });
+
+      const cheapest = brokers.reduce((min, b) => (b.total < min.total ? b : min), brokers[0]);
+      const confluentTotal = brokers[3].total;
+      const annualSavings = Math.max(0, (confluentTotal - cheapest.total) * 12);
+
+      const report = {
+        replicationMode,
+        consumerFanout,
+        workload: {
+          dailyIngestGb,
+          monthlyIngestGb,
+          monthlyMessagesMillions: Number(totalMessagesMillions.toFixed(1)),
+          replicatedStorageGb: Number(storedGb.toFixed(1)),
+        },
+        providers: brokers.map((b) => ({
+          platform: b.name,
+          clusterBaseUsd: Number(b.baseClusterUsd.toFixed(2)),
+          opsAndThroughputUsd: Number(b.throughputUsd.toFixed(2)),
+          storageAndNetworkUsd: Number((b.storageUsd + b.networkEgressUsd).toFixed(2)),
+          totalMonthlyUsd: Number(b.total.toFixed(2)),
+        })),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">EVENT STREAMING FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${dailyIngestGb} GB/day (${totalMessagesMillions.toFixed(1)}M msgs/mo) • ${consumerFanout}× Consumer Fan-Out</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">LOWEST TCO PLATFORM</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">${escapeHtml(cheapest.name.split(' ')[0])} $${cheapest.total.toFixed(0)}/mo (Save $${annualSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr)</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Broker / Queue Platform</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Base Cluster</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Throughput Ops</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Storage + Net</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${brokers
+                  .map(
+                    (b) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${b.name === cheapest.name ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(b.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(b.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${b.baseClusterUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${b.throughputUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${(b.storageUsd + b.networkEgressUsd).toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${b.name === cheapest.name ? 'color:var(--accent-emerald);' : ''}">$${b.total.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Eliminate Kafka Broker Provisioning &amp; Cross-AZ Replication Fees</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Process high-throughput webhooks, AI jobs &amp; background queues on Cloudflare Queues with zero egress charges.</div>
+            </div>
+            <a href="/go/cloudflare-workers/" target="_blank" rel="noopener sponsored" data-affiliate-partner="Cloudflare Workers & Pages" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Deploy Serverless Queues →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Best option: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs Confluent ($${confluentTotal.toFixed(2)}/mo) • ${totalMessagesMillions.toFixed(1)}M msgs/mo.`,
+      };
+    },
   };
 
   /* ========================================================================
@@ -7318,7 +7616,7 @@
           <div style="font-size:0.9rem;font-weight:800;color:var(--text-primary);line-height:1.3;">${offer.title}</div>
           <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.4;">${offer.sub}</div>
           <a href="${offer.href}" target="_blank" rel="noopener sponsored" data-affiliate-partner="${offer.partner}" class="btn btn-primary" style="width:100%;text-align:center;padding:0.5rem 0.75rem;font-size:0.8rem;">${offer.cta}</a>
-          <a href="${starterPayPalUrl}" target="_blank" rel="noopener" data-affiliate-partner="PayPal Checkout: AdFallback Sidebar ($19 Starter)" class="btn btn-secondary" style="width:100%;text-align:center;padding:0.45rem 0.75rem;font-size:0.76rem;font-weight:700;border-color:rgba(16,185,129,0.45);color:var(--accent-emerald);">💳 Get 56+ Engines &amp; MCP Pack ($19) →</a>
+          <a href="${starterPayPalUrl}" target="_blank" rel="noopener" data-affiliate-partner="PayPal Checkout: AdFallback Sidebar ($19 Starter)" class="btn btn-secondary" style="width:100%;text-align:center;padding:0.45rem 0.75rem;font-size:0.76rem;font-weight:700;border-color:rgba(16,185,129,0.45);color:var(--accent-emerald);">💳 Get 60 Engines &amp; 33+ MCP Pack ($19) →</a>
         `
         : `
           <div style="display:flex;flex-direction:column;gap:0.18rem;flex:1;min-width:240px;">
@@ -7413,7 +7711,7 @@
         banner.innerHTML = `
           <div>
             <div style="font-weight:800;font-size:1.05rem;color:var(--accent-emerald);margin-bottom:0.25rem;">🎉 Payment Complete — Your UtilForge Commercial Blueprints Are Ready!</div>
-            <div style="font-size:0.86rem;color:var(--text-primary);">Download your complete 26-item MCP Server, SaaS Boilerplate &amp; FinOps JSON Bundle below, or clone the full source code repository.</div>
+            <div style="font-size:0.86rem;color:var(--text-primary);">Download your complete MCP Server, SaaS Boilerplate &amp; FinOps JSON Bundle below, or clone the full source code repository.</div>
           </div>
           <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
             <a href="/assets/utilforge-pro-blueprints.json" download="utilforge-pro-blueprints.json" class="btn btn-primary" style="padding:0.6rem 1.1rem;">⬇️ Download Blueprints Bundle (.json)</a>

@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "lastUpdated": "2026-10-23",
+  "version": "1.5.0",
+  "lastUpdated": "2026-12-24",
   "upcomingHighRpmTools": [
     {
       "id": "stripe-paypal-fee-calculator",
@@ -241,6 +241,30 @@
       "estRpmUsd": "$60 – $112",
       "status": "deployed",
       "deployedDate": "2026-12-23"
+    },
+    {
+      "id": "cloud-reserved-instance-savings-plan-calculator",
+      "slug": "cloud-reserved-instance-savings-plan-calculator",
+      "name": "AWS, GCP & Azure Reserved Instance vs. Savings Plan & Spot Calculator",
+      "shortName": "RI & Savings Plan Calc",
+      "category": "DevOps & Cloud",
+      "engine": "cloudCommitmentEngine",
+      "estMonthlySearches": "112,000",
+      "estRpmUsd": "$68 – $128",
+      "status": "deployed",
+      "deployedDate": "2026-12-24"
+    },
+    {
+      "id": "kafka-sqs-event-streaming-cost-calculator",
+      "slug": "kafka-sqs-event-streaming-cost-calculator",
+      "name": "Kafka, AWS MSK, Confluent Cloud, SQS & Cloudflare Queues Cost Calculator",
+      "shortName": "Kafka vs SQS vs Queues Calc",
+      "category": "Data & Analytics",
+      "engine": "eventStreamingCostEngine",
+      "estMonthlySearches": "86,000",
+      "estRpmUsd": "$62 – $116",
+      "status": "deployed",
+      "deployedDate": "2026-12-24"
     }
   ]
 }

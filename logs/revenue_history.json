@@ -1932,17 +1932,17 @@
     }
   },
   {
-    "checkedAt": "2026-12-23T05:01:58.612Z",
+    "checkedAt": "2026-12-23T05:37:01.483Z",
     "date": "2026-12-23",
     "siteHealth": {
       "domain": "https://getutilforge.com",
       "homeStatus": 200,
-      "homeLatencyMs": 258,
-      "totalStaticPages": 462,
-      "utilityToolsCount": 56,
-      "comparisonCalculatorsCount": 361,
-      "marketplaceListingsCount": 30,
-      "sitemapUrlsCount": 92
+      "homeLatencyMs": 1334,
+      "totalStaticPages": 496,
+      "utilityToolsCount": 58,
+      "comparisonCalculatorsCount": 392,
+      "marketplaceListingsCount": 31,
+      "sitemapUrlsCount": 102
     },
     "monetizationHealth": {
       "publisherId": "ca-pub-3462180264458803",
@@ -2066,6 +2066,150 @@
         },
         {
           "page": "/about/",
+          "pageviews": 6,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        }
+      ]
+    }
+  },
+  {
+    "checkedAt": "2026-12-24T05:46:34.732Z",
+    "date": "2026-12-24",
+    "siteHealth": {
+      "domain": "https://getutilforge.com",
+      "homeStatus": 200,
+      "homeLatencyMs": 629,
+      "totalStaticPages": 496,
+      "utilityToolsCount": 58,
+      "comparisonCalculatorsCount": 392,
+      "marketplaceListingsCount": 31,
+      "sitemapUrlsCount": 102
+    },
+    "monetizationHealth": {
+      "publisherId": "ca-pub-3462180264458803",
+      "adsTxtValid": true,
+      "allThreeSlotsVerifiedOnDom": true,
+      "slots": {
+        "topLeaderboard": "6685420663",
+        "inContentNative": "1032357475",
+        "stickySidebar": "5261667519"
+      },
+      "googleAdsenseServingStatus": "READY_NO_CREATIVE_FILL (HTTP 200 Blank — AdSense tags & ads.txt verified; 0 live auction fills yet)",
+      "adsenseReportingApiStatus": "NOT_AUTHENTICATED (Set ADSENSE_ACCESS_TOKEN or ADSENSE_REFRESH_TOKEN to pull official AdSense API earnings)",
+      "telemetryKvActive": true
+    },
+    "revenueMetrics": {
+      "today": {
+        "pageviews": 13,
+        "adImpressionsFilled": 0,
+        "adsenseClicks": 0,
+        "affiliateClicks": 0,
+        "paypalClicks": 0,
+        "estAdsenseRevenueUsd": 0,
+        "estAffiliateRevenueUsd": 0,
+        "totalRevenueUsd": 0
+      },
+      "allTime": {
+        "pageviews": 804,
+        "adImpressionsFilled": 5,
+        "adsenseClicks": 0,
+        "affiliateClicks": 34,
+        "paypalClicks": 0,
+        "orderLeadsCount": 0,
+        "estAdsenseRevenueUsd": 0,
+        "estAffiliateRevenueUsd": 0,
+        "totalRevenueUsd": 0,
+        "byPartner": {
+          "OpenAI GPT-4o Mini": 1,
+          "Supabase Managed Postgres": 4,
+          "Cloudflare Workers & Pages": 2,
+          "Railway Instant App & DB Cloud": 3,
+          "Mercury Startup Banking": 3,
+          "Lemon Squeezy Merchant of Record": 3,
+          "Neon Serverless Postgres": 9,
+          "OpenRouter Unified LLM API": 4,
+          "DigitalOcean Cloud & Droplets": 2,
+          "Gusto S-Corp & Contractor Payroll": 3
+        }
+      },
+      "topPages": [
+        {
+          "page": "/",
+          "pageviews": 268,
+          "toolUses": 0,
+          "adFilled": 4,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/marketplace/",
+          "pageviews": 86,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/image-compressor/",
+          "pageviews": 13,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/vercel-vs-cloudflare-pricing-calculator/",
+          "pageviews": 10,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/regex-tester/",
+          "pageviews": 6,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/json-to-csv/",
+          "pageviews": 6,
+          "toolUses": 0,
+          "adFilled": 1,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/url-parser-builder/",
+          "pageviews": 6,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/aws-s3-vs-cloudflare-r2-egress-calculator/",
+          "pageviews": 6,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/json-schema-generator/",
+          "pageviews": 6,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/ai-voice-tts-cost-calculator/",
           "pageviews": 6,
           "toolUses": 0,
           "adFilled": 0,

@@ -1277,4 +1277,87 @@ export const MARKETPLACE_ITEMS = [
       2
     ),
   },
+  {
+    id: 'aws-savings-plan-finops-mcp',
+    slug: 'aws-savings-plan-finops-mcp',
+    name: 'Cloud Commitment & RI Optimizer MCP — Automated Savings Plan Coverage Audit',
+    shortName: 'RI & Savings Plan MCP',
+    category: 'MCP Servers & Agent Skills',
+    stack: 'TypeScript • MCP SDK • AWS Cost Explorer API • Terraform',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'CLOUD FINOPS • Save 35–55% Compute',
+    rating: 4.9,
+    reviewsCount: 38,
+    hoursSaved: 52,
+    primaryKeyword: 'aws savings plan coverage optimizer mcp server',
+    headline: 'Audit Idle On-Demand EC2/RDS Spend & Generate 1-Yr Savings Plan Recommendations in Claude',
+    subtitle:
+      'Read-only AWS Cost Explorer & GCP Billing MCP server that models 1-Yr No-Upfront Savings Plans, Spot fallback ratios, and idle NAT/EBS cleanup scripts.',
+    checkoutBaseUrl: '/go/digitalocean-cloud/',
+    features: [
+      'Automated 90-day hourly baseline vs. burst profiling across EC2, EKS, Fargate & RDS',
+      '1-Year No-Upfront vs. All-Upfront break-even calculator with cost-of-capital adjustment',
+      'Generates ready-to-apply Spot instance node-pool Terraform diffs for non-critical workloads',
+    ],
+    previewType: 'mcp',
+    previewSnippet: JSON.stringify(
+      {
+        mcpServers: {
+          'cloud-ri-optimizer': {
+            command: 'npx',
+            args: ['-y', '@utilforge/mcp-ri-optimizer'],
+            env: {
+              AWS_PROFILE: 'finops-readonly',
+              TARGET_UTILIZATION_PCT: '95',
+            },
+          },
+        },
+      },
+      null,
+      2
+    ),
+  },
+  {
+    id: 'cloudflare-queues-event-bus-kit',
+    slug: 'cloudflare-queues-event-bus-kit',
+    name: 'EdgeEventBus — Cloudflare Queues + Durable Objects Webhook & AI Job Boilerplate',
+    shortName: 'EdgeEventBus Queues Kit',
+    category: 'SaaS Boilerplates',
+    stack: 'Cloudflare Workers • Queues • Durable Objects • TypeScript',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'SERVERLESS QUEUES • Replace Kafka Bills',
+    rating: 4.9,
+    reviewsCount: 34,
+    hoursSaved: 48,
+    primaryKeyword: 'cloudflare queues durable objects webhook worker boilerplate',
+    headline: 'Replace Expensive Kafka & SQS Clusters with Type-Safe Edge Queues & Dead-Letter Retries',
+    subtitle:
+      'Production Cloudflare Workers consumer/producer boilerplate with exponential backoff, idempotency keys in Durable Objects, and batch AI/webhook fan-out.',
+    checkoutBaseUrl: '/go/cloudflare-workers/',
+    features: [
+      'Type-safe Cloudflare Queues producer & batch consumer handlers with Dead Letter Queue (DLQ) replay',
+      'Durable Objects idempotency lock preventing duplicate Stripe or webhook execution',
+      'Zero cross-AZ transfer fees and automatic global edge backpressure control',
+    ],
+    previewType: 'boilerplate',
+    previewSnippet: JSON.stringify(
+      {
+        name: 'edge-event-bus-worker',
+        queues: {
+          producers: [{ queue: 'ingest-events', binding: 'EVENT_QUEUE' }],
+          consumers: [{ queue: 'ingest-events', max_batch_size: 25, dead_letter_queue: 'ingest-dlq' }],
+        },
+      },
+      null,
+      2
+    ),
+  },
 ];

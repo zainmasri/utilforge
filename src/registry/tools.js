@@ -3817,6 +3817,163 @@ server: cloudflare`,
       },
     ],
   },
+  {
+    id: 'cloud-reserved-instance-savings-plan-calculator',
+    slug: 'cloud-reserved-instance-savings-plan-calculator',
+    name: 'AWS, GCP & Azure Reserved Instance vs. Savings Plan & Spot Calculator',
+    shortName: 'RI & Savings Plan Calc',
+    category: 'DevOps & Cloud',
+    partnerSlug: 'digitalocean-cloud',
+    engine: 'cloudCommitmentEngine',
+    primaryKeyword: 'aws savings plan vs reserved instance calculator break even',
+    secondaryKeywords: [
+      '1 year vs 3 year compute savings plan roi calculator',
+      'aws spot vs on demand vs reserved instance cost estimator',
+      'gcp committed use discount vs aws savings plan',
+      'cloud finops commitment discount net present value',
+    ],
+    estMonthlySearches: '112,000',
+    estRpmUsd: '$68 – $128',
+    competitionLevel: 'Low',
+    headline: 'Compare 1-Yr Savings Plans, 3-Yr Reserved Instances, Spot Fleets & Fixed Cloud Hosting',
+    subtitle:
+      'Model effective monthly cloud compute spend, upfront cash outlay, break-even month, and net annual savings adjusted for cost of capital across AWS, GCP, Azure, and predictable VPS alternatives.',
+    metaDescription:
+      'Free AWS, GCP, and Azure Reserved Instance vs Savings Plan and Spot cost calculator. Calculate upfront cash break-even, net annual savings, and capital cost locally.',
+    badge: 'Cloud FinOps & RI Modeling',
+    options: [
+      {
+        id: 'cloudProvider',
+        label: 'Hyperscaler Discount Schedule',
+        type: 'select',
+        value: 'aws',
+        choices: [
+          { value: 'aws', label: 'AWS (Compute Savings Plans & EC2/RDS RIs)' },
+          { value: 'gcp', label: 'Google Cloud (1-Yr / 3-Yr Committed Use Discounts)' },
+          { value: 'azure', label: 'Microsoft Azure (Compute Reservations & Savings Plans)' },
+        ],
+      },
+      {
+        id: 'workloadStability',
+        label: '12-Month Architecture Stability',
+        type: 'select',
+        value: 'steady_75',
+        choices: [
+          { value: 'flat_90', label: 'Stable Production Fleet (100% Commitment Utilization)' },
+          { value: 'steady_75', label: 'Standard SaaS Growth (96% Commitment Utilization)' },
+          { value: 'hyper_growth', label: 'Rapid Refactoring / Migration (92% Utilization)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        monthlyOnDemandComputeUsd: 18500,
+        steadyStateBaselinePct: 72,
+        faultTolerantBurstPct: 18,
+        annualCostOfCapitalPct: 8,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Select your hyperscaler pricing schedule (AWS, GCP, or Azure) and expected 12-month utilization stability.',
+      'Enter your current monthly On-Demand compute bill, steady-state baseline percentage, and Spot-eligible burst percentage.',
+      'Specify your company annual cost of capital (%) to compare No-Upfront vs. All-Upfront cash opportunity cost.',
+      'Inspect effective monthly cost, break-even month, and net annual savings across all commitment tiers.',
+    ],
+    faqs: [
+      {
+        q: 'Should startups choose 1-Year No-Upfront Savings Plans over 3-Year All-Upfront Reserved Instances?',
+        a: 'For most growing engineering teams, 1-Year No-Upfront Compute Savings Plans capture ~35% savings with $0 upfront cash outlay and full flexibility to switch instance families, regions, or serverless containers like Fargate and Lambda.',
+      },
+      {
+        q: 'How does combining Savings Plans with Spot Instances maximize cloud margins?',
+        a: 'Cover your predictable 24/7 baseline (65–75% of compute) with a 1-Year Savings Plan, and run stateless batch jobs, CI/CD runners, and autoscaling worker nodes on Spot Instances (up to 72% off On-Demand) for maximum blended savings without multi-year lock-in.',
+      },
+      {
+        q: 'When do dedicated VPS platforms like DigitalOcean or Hetzner beat AWS Savings Plans?',
+        a: 'When workloads generate heavy outbound bandwidth or do not rely on proprietary AWS services, flat-rate VMs and Managed Kubernetes frequently deliver 45–60% lower TCO than even 1-Year AWS Savings Plans while keeping month-to-month flexibility.',
+      },
+    ],
+  },
+  {
+    id: 'kafka-sqs-event-streaming-cost-calculator',
+    slug: 'kafka-sqs-event-streaming-cost-calculator',
+    name: 'Kafka, AWS MSK, Confluent Cloud, SQS & Cloudflare Queues Cost Calculator',
+    shortName: 'Kafka vs SQS vs Queues Calc',
+    category: 'Data & Analytics',
+    partnerSlug: 'cloudflare-workers',
+    engine: 'eventStreamingCostEngine',
+    primaryKeyword: 'aws msk vs confluent cloud vs sqs cost calculator',
+    secondaryKeywords: [
+      'kafka vs sqs pricing calculator per million messages',
+      'confluent cloud partition and egress cost estimator',
+      'cloudflare queues vs aws sqs pricing',
+      'event streaming cross az replication cost calculator',
+    ],
+    estMonthlySearches: '86,000',
+    estRpmUsd: '$62 – $116',
+    competitionLevel: 'Low',
+    headline: 'Compare Apache Kafka (MSK / Confluent) vs. Serverless Queues (SQS & Cloudflare Queues)',
+    subtitle:
+      'Calculate monthly cluster, partition, message-operation, EBS retention, and cross-AZ replication bills across Confluent Cloud, AWS MSK, AWS SQS/SNS, and Cloudflare Queues.',
+    metaDescription:
+      'Free Kafka vs SQS vs Cloudflare Queues cost calculator. Model daily GB ingested, message payload size, consumer fan-out, and cross-AZ replication fees locally.',
+    badge: 'Event Streaming & Queue FinOps',
+    options: [
+      {
+        id: 'replicationMode',
+        label: 'Availability Zone Replication',
+        type: 'select',
+        value: 'multi_az_3x',
+        choices: [
+          { value: 'multi_az_3x', label: 'Production Multi-AZ (3× Replication + Cross-AZ Transfer)' },
+          { value: 'single_az', label: 'Single-AZ Dev/Staging (1× Storage, $0 Cross-AZ)' },
+        ],
+      },
+      {
+        id: 'consumerFanout',
+        label: 'Consumer Groups / Fan-Out Multiplier',
+        type: 'select',
+        value: '2',
+        choices: [
+          { value: '1', label: '1× Single Consumer Pipeline' },
+          { value: '2', label: '2× Two Independent Consumers' },
+          { value: '4', label: '4× Multi-Service Fan-Out (Analytics + Billing + Search)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        dailyIngestGb: 120,
+        avgMessageSizeKb: 4,
+        retentionDays: 7,
+        partitionsCount: 24,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Choose single-AZ vs. production 3× Multi-AZ replication and select your consumer fan-out multiplier.',
+      'Enter daily event ingestion volume (GB/day), average message payload size (KB), retention window (days), and Kafka partition count.',
+      'Compare base cluster overhead, operation fees, replicated storage, and cross-AZ network charges side-by-side.',
+      'Export the JSON cost breakdown to validate whether serverless queues replace idle Kafka brokers.',
+    ],
+    faqs: [
+      {
+        q: 'Why does AWS MSK or Confluent Cloud cost more than expected at moderate message volume?',
+        a: 'Provisioned Kafka clusters incur fixed 24/7 broker and partition fees plus 3× Multi-AZ cross-AZ data transfer charges ($0.01/GB each hop) and replicated EBS storage—even during off-peak hours when throughput drops.',
+      },
+      {
+        q: 'When should teams pick AWS SQS or Cloudflare Queues instead of Kafka?',
+        a: 'If you do not require multi-day event replay or strict log-compaction semantics, serverless queues like Cloudflare Queues ($0.40/million operations, $0 egress) or AWS SQS eliminate idle broker charges and cut messaging bills by 60–90%.',
+      },
+      {
+        q: 'How does message payload size affect SQS vs. Kafka pricing?',
+        a: 'SQS bills per 64 KB chunk per API request (send, receive, delete), whereas Kafka bills primarily on broker capacity, partitions, and GB network throughput. Packing small 1–4 KB events into batches dramatically lowers serverless queue operations.',
+      },
+    ],
+  },
 ];
 
 

@@ -4,7 +4,7 @@
     <title>UtilForge — Developer Utilities, Cloud Cost Calculators &amp; MCP Marketplace</title>
     <link>https://getutilforge.com/</link>
     <description>Zero-Server Client-Side Data &amp; File Utilities</description>
-    <lastBuildDate>Wed, 23 Dec 2026 05:35:24 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 15:44:45 GMT</lastBuildDate>
     <item>
       <title>JSON ↔ CSV Converter &amp; Nested Flattener</title>
       <link>https://getutilforge.com/json-to-csv/</link>
@@ -354,6 +354,18 @@
       <description>Free CDN and video streaming bandwidth cost calculator. Compare Cloudflare, AWS CloudFront, Bunny.net, and Fastly pricing including cache-miss origin egress fees locally.</description>
     </item>
     <item>
+      <title>AWS, GCP &amp; Azure Reserved Instance vs. Savings Plan &amp; Spot Calculator</title>
+      <link>https://getutilforge.com/cloud-reserved-instance-savings-plan-calculator/</link>
+      <guid>https://getutilforge.com/cloud-reserved-instance-savings-plan-calculator/</guid>
+      <description>Free AWS, GCP, and Azure Reserved Instance vs Savings Plan and Spot cost calculator. Calculate upfront cash break-even, net annual savings, and capital cost locally.</description>
+    </item>
+    <item>
+      <title>Kafka, AWS MSK, Confluent Cloud, SQS &amp; Cloudflare Queues Cost Calculator</title>
+      <link>https://getutilforge.com/kafka-sqs-event-streaming-cost-calculator/</link>
+      <guid>https://getutilforge.com/kafka-sqs-event-streaming-cost-calculator/</guid>
+      <description>Free Kafka vs SQS vs Cloudflare Queues cost calculator. Model daily GB ingested, message payload size, consumer fan-out, and cross-AZ replication fees locally.</description>
+    </item>
+    <item>
       <title>ShipStack Pro — Next.js 15 + Stripe + Supabase AI SaaS Boilerplate ($199 Lifetime)</title>
       <link>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</link>
       <guid>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</guid>
@@ -538,6 +550,18 @@
       <link>https://getutilforge.com/marketplace/cloudfront-to-cloudflare-cdn-migrator-kit/</link>
       <guid>https://getutilforge.com/marketplace/cloudfront-to-cloudflare-cdn-migrator-kit/</guid>
       <description>Production Terraform modules, Cloudflare Workers range-request video proxy, and R2 Sippy migration scripts to slash CDN &amp; origin egress costs by 80–90% without downtime.</description>
+    </item>
+    <item>
+      <title>Cloud Commitment &amp; RI Optimizer MCP — Automated Savings Plan Coverage Audit ($49 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/aws-savings-plan-finops-mcp/</link>
+      <guid>https://getutilforge.com/marketplace/aws-savings-plan-finops-mcp/</guid>
+      <description>Read-only AWS Cost Explorer &amp; GCP Billing MCP server that models 1-Yr No-Upfront Savings Plans, Spot fallback ratios, and idle NAT/EBS cleanup scripts.</description>
+    </item>
+    <item>
+      <title>EdgeEventBus — Cloudflare Queues + Durable Objects Webhook &amp; AI Job Boilerplate ($49 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/cloudflare-queues-event-bus-kit/</link>
+      <guid>https://getutilforge.com/marketplace/cloudflare-queues-event-bus-kit/</guid>
+      <description>Production Cloudflare Workers consumer/producer boilerplate with exponential backoff, idempotency keys in Durable Objects, and batch AI/webhook fan-out.</description>
     </item>
   </channel>
 </rss>

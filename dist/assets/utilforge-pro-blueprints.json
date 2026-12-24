@@ -1,9 +1,9 @@
 {
   "bundleName": "UtilForge Pro MCP, SaaS Boilerplate & FinOps Blueprint Pack",
-  "generatedAt": "2026-12-23T05:35:23.696Z",
-  "toolsCount": 58,
-  "compareCount": 392,
-  "marketplaceCount": 31,
+  "generatedAt": "2026-12-24T15:44:45.355Z",
+  "toolsCount": 60,
+  "compareCount": 427,
+  "marketplaceCount": 33,
   "repositoryUrl": "https://github.com/zainmasri/utilforge",
   "supportEmail": "zainmasri123@gmail.com",
   "items": [
@@ -391,6 +391,30 @@
         "Automated Origin Shield & Cache-Control header rewriters to eliminate cache-miss origin egress"
       ],
       "blueprint": "{\n  \"workerName\": \"edge-cdn-r2-proxy\",\n  \"originMigration\": \"r2_sippy_zero_downtime\",\n  \"cacheTtlSeconds\": 2592000,\n  \"byteRangeVideoSupport\": true,\n  \"estimatedBandwidthSavingsPct\": 87\n}"
+    },
+    {
+      "slug": "aws-savings-plan-finops-mcp",
+      "name": "Cloud Commitment & RI Optimizer MCP — Automated Savings Plan Coverage Audit",
+      "category": "MCP Servers & Agent Skills",
+      "stack": "TypeScript • MCP SDK • AWS Cost Explorer API • Terraform",
+      "features": [
+        "Automated 90-day hourly baseline vs. burst profiling across EC2, EKS, Fargate & RDS",
+        "1-Year No-Upfront vs. All-Upfront break-even calculator with cost-of-capital adjustment",
+        "Generates ready-to-apply Spot instance node-pool Terraform diffs for non-critical workloads"
+      ],
+      "blueprint": "{\n  \"mcpServers\": {\n    \"cloud-ri-optimizer\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-ri-optimizer\"\n      ],\n      \"env\": {\n        \"AWS_PROFILE\": \"finops-readonly\",\n        \"TARGET_UTILIZATION_PCT\": \"95\"\n      }\n    }\n  }\n}"
+    },
+    {
+      "slug": "cloudflare-queues-event-bus-kit",
+      "name": "EdgeEventBus — Cloudflare Queues + Durable Objects Webhook & AI Job Boilerplate",
+      "category": "SaaS Boilerplates",
+      "stack": "Cloudflare Workers • Queues • Durable Objects • TypeScript",
+      "features": [
+        "Type-safe Cloudflare Queues producer & batch consumer handlers with Dead Letter Queue (DLQ) replay",
+        "Durable Objects idempotency lock preventing duplicate Stripe or webhook execution",
+        "Zero cross-AZ transfer fees and automatic global edge backpressure control"
+      ],
+      "blueprint": "{\n  \"name\": \"edge-event-bus-worker\",\n  \"queues\": {\n    \"producers\": [\n      {\n        \"queue\": \"ingest-events\",\n        \"binding\": \"EVENT_QUEUE\"\n      }\n    ],\n    \"consumers\": [\n      {\n        \"queue\": \"ingest-events\",\n        \"max_batch_size\": 25,\n        \"dead_letter_queue\": \"ingest-dlq\"\n      }\n    ]\n  }\n}"
     }
   ]
 }

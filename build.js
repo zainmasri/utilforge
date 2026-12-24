@@ -240,7 +240,7 @@ function renderFooter(depth = 0) {
   const totalPages = TOTAL_PAGE_COUNT;
   return `
   <div id="global-checkout-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:1rem;">
-    <div style="background:var(--bg-surface);border:1px solid var(--accent-primary);border-radius:12px;max-width:520px;width:100%;padding:1.5rem;box-shadow:0 20px 50px rgba(0,0,0,0.35);position:relative;">
+    <div style="background:var(--bg-surface);border:1px solid var(--accent-primary);border-radius:12px;max-width:520px;width:100%;max-height:92vh;overflow-y:auto;padding:1.5rem;box-shadow:0 20px 50px rgba(0,0,0,0.35);position:relative;">
       <button type="button" id="btn-close-global-checkout" aria-label="Close modal" style="position:absolute;top:0.85rem;right:0.85rem;background:transparent;border:none;font-size:1.25rem;cursor:pointer;color:var(--text-secondary);">✕</button>
       <div style="font-family:var(--font-mono);font-size:0.7rem;font-weight:700;color:var(--accent-emerald);text-transform:uppercase;margin-bottom:0.3rem;">
         INSTANT DIRECT CHECKOUT • 100% COMMERCIAL LICENSE
@@ -263,11 +263,20 @@ function renderFooter(depth = 0) {
         <p style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:0.55rem;line-height:1.4;">
           Instant download access to all ${MARKETPLACE_ITEMS.length} MCP server configs, n8n workflow JSONs, and ${TOOLS.length} offline TypeScript engines.
         </p>
-        <ul style="font-size:0.74rem;color:var(--text-primary);margin:0 0 0.75rem 0;padding-left:1.1rem;line-height:1.45;">
+        <ul style="font-size:0.74rem;color:var(--text-primary);margin:0 0 0.65rem 0;padding-left:1.1rem;line-height:1.45;">
           <li><strong>utilforge-pro-blueprints.json</strong> (${MARKETPLACE_ITEMS.length} production configs)</li>
           <li><strong>${TOOLS.length} Standalone Engines</strong> (100% offline commercial rights)</li>
           <li><strong>Instant Redirect Fulfillment</strong> + 14-day refund guarantee</li>
         </ul>
+        <details style="margin-bottom:0.7rem;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:6px;padding:0.45rem 0.65rem;">
+          <summary style="font-family:var(--font-mono);font-size:0.71rem;font-weight:700;color:var(--accent-primary);cursor:pointer;">Inspect Sample Bundle Config (JSON)</summary>
+          <pre style="margin:0.45rem 0 0 0;font-family:var(--font-mono);font-size:0.68rem;color:var(--text-secondary);white-space:pre-wrap;line-height:1.35;">{
+  "bundle": "utilforge-pro-blueprints.json",
+  "enginesCount": ${TOOLS.length},
+  "mcpAndSaaSKits": ${MARKETPLACE_ITEMS.length},
+  "license": "100% Commercial / Unlimited Projects"
+}</pre>
+        </details>
         <a href="${escapeHtml(buildDirectPayPalUrl('Starter MCP & FinOps Config Pack ($19)', 19))}"
            target="_blank" rel="noopener"
            data-affiliate-partner="PayPal Checkout: Starter Pack ($19)"
@@ -566,10 +575,13 @@ function buildToolPageHtml(tool) {
             <span>Client-Side Engine • Private &amp; Offline-Ready</span>
           </div>
 
-          <div class="workbench-pro-upsell" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:0.75rem 1rem;background:rgba(16,185,129,0.06);border-top:1px solid rgba(16,185,129,0.25);font-size:0.82rem;">
-            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-              <span class="tool-rpm-tag" style="font-size:0.65rem;background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">$19 STARTER BLUEPRINT</span>
-              <span class="workbench-pro-upsell-copy" style="color:var(--text-primary);font-weight:600;">Run <strong>${escapeHtml(tool.shortName)}</strong> + all ${TOOLS.length} engines &amp; ${MARKETPLACE_ITEMS.length} MCP/SaaS configs offline</span>
+          <div class="workbench-pro-upsell" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:0.8rem 1rem;background:rgba(16,185,129,0.06);border-top:1px solid rgba(16,185,129,0.25);font-size:0.82rem;">
+            <div style="display:flex;flex-direction:column;gap:0.2rem;">
+              <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <span class="tool-rpm-tag" style="font-size:0.65rem;background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">$19 STARTER BLUEPRINT</span>
+                <span class="workbench-pro-upsell-copy" style="color:var(--text-primary);font-weight:600;">Run <strong>${escapeHtml(tool.shortName)}</strong> + all ${TOOLS.length} engines &amp; ${MARKETPLACE_ITEMS.length} MCP/SaaS configs offline</span>
+              </div>
+              <span style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono);">Guest Card or PayPal • Instant JSON + Git Repo • 14-day refund guarantee</span>
             </div>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-secondary" style="padding:0.35rem 0.7rem;font-size:0.75rem;font-weight:600;">
