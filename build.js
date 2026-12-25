@@ -2412,6 +2412,74 @@ const LEGAL_PAGES = [
   },
 ];
 
+function buildNotFoundPageHtml() {
+  const popularTools = TOOLS.slice(0, 6);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>404 — Page Not Found | ${escapeHtml(SITE_CONFIG.brandName)}</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body class="ads-hidden">
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand-link">
+        <img src="/assets/logo.png" alt="${escapeHtml(SITE_CONFIG.brandName)} logo" class="brand-logo" width="28" height="28" />
+        <span>${escapeHtml(SITE_CONFIG.brandName)}</span>
+      </a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="/">All Tools (${TOOLS.length})</a>
+        <a href="/compare/">Calculators (${COMPARE_Pairs.length})</a>
+        <a href="/marketplace/">Marketplace (${MARKETPLACE_ITEMS.length})</a>
+        <a href="/guides/">Guides (${GUIDES.length})</a>
+      </nav>
+    </div>
+  </header>
+  <main class="page-shell" style="max-width:780px;margin:3.5rem auto;">
+    <section class="seo-section" style="text-align:center;padding:2.5rem 1.75rem;">
+      <div style="font-family:var(--font-mono);font-size:0.82rem;font-weight:800;color:var(--accent-primary);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.5rem;">
+        HTTP 404 • RESOURCE NOT FOUND
+      </div>
+      <h1 style="font-size:2rem;font-weight:800;margin-bottom:0.75rem;color:var(--text-primary);">
+        That utility or calculator URL doesn’t exist.
+      </h1>
+      <p style="font-size:0.95rem;color:var(--text-secondary);max-width:560px;margin:0 auto 1.5rem;">
+        Browse all ${TOOLS.length} zero-server client-side developer utilities, ${COMPARE_Pairs.length} FinOps comparison calculators, or ${MARKETPLACE_ITEMS.length} production MCP &amp; SaaS blueprints below.
+      </p>
+      <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:2rem;">
+        <a href="/" class="btn btn-primary">Explore All ${TOOLS.length} Tools →</a>
+        <a href="/compare/" class="btn btn-secondary">X-vs-Y Cost Calculators</a>
+        <a href="/marketplace/" class="btn btn-secondary">MCP &amp; Blueprints</a>
+      </div>
+      <div style="text-align:left;border-top:1px solid var(--border-subtle);padding-top:1.25rem;">
+        <div style="font-family:var(--font-mono);font-size:0.74rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:0.75rem;">
+          Popular Client-Side Utilities
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:0.65rem;">
+          ${popularTools
+            .map(
+              (t) => `
+          <a href="/${t.slug}/" class="related-tool-link">
+            <span>${escapeHtml(t.shortName)}</span>
+            <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent-primary);">→</span>
+          </a>`
+            )
+            .join('')}
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>`;
+}
+
 function buildSitemapXml() {
   const today = new Date().toISOString().split('T')[0];
   const urls = [
@@ -2693,6 +2761,9 @@ function buildAll() {
     fs.mkdirSync(pageDir, { recursive: true });
     fs.writeFileSync(path.join(pageDir, 'index.html'), buildLegalPageHtml(page), 'utf8');
   }
+
+  // 7b. Real HTTP 404 Page (disables Cloudflare Pages SPA fallback & excludes 404 probes from telemetry)
+  fs.writeFileSync(path.join(DIST_DIR, '404.html'), buildNotFoundPageHtml(), 'utf8');
 
   // 8. Sitemap, Robots, Ads.txt, LLMs.txt, RSS Feed, IndexNow Key, Cloudflare _headers
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), buildSitemapXml(), 'utf8');

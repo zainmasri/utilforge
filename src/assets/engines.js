@@ -7158,9 +7158,18 @@
       });
     }
 
+    let hasTrackedHubSearch = false;
+    function notifyHubInteraction() {
+      if (!hasTrackedHubSearch) {
+        hasTrackedHubSearch = true;
+        document.dispatchEvent(new CustomEvent('uf:tool_use'));
+      }
+    }
+
     let selectedCat = 'ALL';
     catTabs.forEach((btn) => {
       btn.addEventListener('click', () => {
+        notifyHubInteraction();
         catTabs.forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         selectedCat = btn.getAttribute('data-cat-filter');
@@ -7170,6 +7179,7 @@
 
     if (searchInput) {
       searchInput.addEventListener('input', () => {
+        if (searchInput.value.trim().length > 0) notifyHubInteraction();
         filterCards(selectedCat, searchInput.value);
       });
     }
@@ -7497,10 +7507,29 @@
         ? '/api/telemetry'
         : 'https://getutilforge.com/api/telemetry';
 
+    function isLikelyAutomatedBrowser() {
+      try {
+        if (navigator.webdriver) return true;
+        const ua = navigator.userAgent || '';
+        if (
+          /bot|crawler|spider|headless|puppeteer|playwright|selenium|phantom|lighthouse|pagespeed|ptst|googlebot|bingbot|slurp|duckduckbot|yandex|baiduspider|bytespider|gptbot|claudebot|ahrefs|semrush/i.test(
+            ua
+          )
+        ) {
+          return true;
+        }
+        if (window.outerWidth === 0 && window.outerHeight === 0) return true;
+      } catch (_) {}
+      return false;
+    }
+
+    const automated = isLikelyAutomatedBrowser();
+
     function sendTelemetry(payload) {
       try {
         const body = JSON.stringify({
           page: pagePath,
+          ...(automated ? { isBot: true } : {}),
           ...payload,
         });
         if (navigator.sendBeacon) {
@@ -7519,8 +7548,15 @@
       }
     }
 
-    // 1. Record pageview
-    sendTelemetry({ type: 'pageview' });
+    // 1. Record pageview (skip prerendered tabs until actually visible)
+    function firePageview() {
+      sendTelemetry({ type: 'pageview' });
+    }
+    if (document.visibilityState === 'prerender') {
+      document.addEventListener('visibilitychange', firePageview, { once: true });
+    } else {
+      firePageview();
+    }
 
     // 1b. Record real interactive tool usage (once per page session)
     document.addEventListener('uf:tool_use', () => {

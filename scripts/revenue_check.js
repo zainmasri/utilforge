@@ -219,10 +219,11 @@ async function runRevenueAudit() {
   );
   const totalPages = TOOLS.length + pairs.length + MARKETPLACE_ITEMS.length + goPartners.length + 6;
 
-  // 1. Check live homepage, tool page, ads.txt, sitemap.xml, KV telemetry, and Official AdSense API
-  const [homeRes, toolRes, adsTxtRes, sitemapRes, telemetryRes, adsenseApi] = await Promise.all([
+  // 1. Check live homepage, tool page, 404 handling, ads.txt, sitemap.xml, KV telemetry, and Official AdSense API
+  const [homeRes, toolRes, notFoundRes, adsTxtRes, sitemapRes, telemetryRes, adsenseApi] = await Promise.all([
     fetchWithTiming(`${DOMAIN}/`),
     fetchWithTiming(`${DOMAIN}/json-to-csv/`),
+    fetchWithTiming(`${DOMAIN}/nonexistent-404-healthcheck-probe/`),
     fetchWithTiming(`${DOMAIN}/ads.txt`),
     fetchWithTiming(`${DOMAIN}/sitemap.xml`),
     fetchWithTiming(`${DOMAIN}/api/telemetry`),
@@ -310,6 +311,8 @@ async function runRevenueAudit() {
       domain: DOMAIN,
       homeStatus: homeRes.status,
       homeLatencyMs: homeRes.latencyMs,
+      notFoundStatus: notFoundRes.status,
+      real404Active: notFoundRes.status === 404,
       totalStaticPages: totalPages,
       utilityToolsCount: TOOLS.length,
       comparisonCalculatorsCount: pairs.length,
@@ -328,6 +331,8 @@ async function runRevenueAudit() {
     revenueMetrics: {
       today: {
         pageviews: telemetry.today?.pageviews || 0,
+        botPageviews: telemetry.today?.botPageviews || 0,
+        toolUses: telemetry.today?.toolUses || 0,
         adImpressionsFilled: todayFilledImpressions,
         adsenseClicks: adsenseApi.today.clicks,
         affiliateClicks: telemetry.today?.affiliateClicks || 0,
@@ -338,6 +343,8 @@ async function runRevenueAudit() {
       },
       allTime: {
         pageviews: telemetry.allTime?.pageviews || 0,
+        botPageviews: telemetry.allTime?.botPageviews || 0,
+        toolUses: telemetry.allTime?.toolUses || 0,
         adImpressionsFilled: allTimeFilledImpressions,
         adsenseClicks: adsenseApi.allTime.clicks,
         affiliateClicks: telemetry.allTime?.affiliateClicks || 0,
@@ -373,7 +380,7 @@ async function runRevenueAudit() {
   console.log(`💰 UTILFORGE DAILY REVENUE & PERFORMANCE REPORT (${today})`);
   console.log('================================================================');
   console.log(
-    `• Live URL:               ${DOMAIN} (HTTP ${report.siteHealth.homeStatus} in ${report.siteHealth.homeLatencyMs}ms)`
+    `• Live URL:               ${DOMAIN} (HTTP ${report.siteHealth.homeStatus} in ${report.siteHealth.homeLatencyMs}ms | 404 Probe: HTTP ${report.siteHealth.notFoundStatus})`
   );
   console.log(
     `• Indexed Sitemap Pages:  ${report.siteHealth.sitemapUrlsCount} (${report.siteHealth.utilityToolsCount} Tools + ${report.siteHealth.comparisonCalculatorsCount} X-vs-Y Calculators)`
@@ -388,7 +395,12 @@ async function runRevenueAudit() {
   );
   console.log('----------------------------------------------------------------');
   console.log(`📈 TODAY'S VERIFIED REVENUE & TRAFFIC (${today}):`);
-  console.log(`   - Pageviews (KV):         ${report.revenueMetrics.today.pageviews}`);
+  console.log(
+    `   - Human Pageviews (KV):   ${report.revenueMetrics.today.pageviews} (Filtered Bots: ${report.revenueMetrics.today.botPageviews})`
+  );
+  console.log(
+    `   - Interactive Tool Uses:  ${report.revenueMetrics.today.toolUses} today (${report.revenueMetrics.allTime.toolUses} all-time)`
+  );
   console.log(`   - Filled Ad Impressions:  ${report.revenueMetrics.today.adImpressionsFilled}`);
   console.log(`   - AdSense Ad Clicks:      ${report.revenueMetrics.today.adsenseClicks}`);
   console.log(`   - Outbound Partner Clicks:${report.revenueMetrics.today.affiliateClicks}`);

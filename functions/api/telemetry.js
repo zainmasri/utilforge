@@ -18,17 +18,23 @@ function getTodayKey() {
   return new Date().toISOString().split('T')[0];
 }
 
-async function loadStats(kv, key) {
-  if (!kv) return null;
-  try {
-    const raw = await kv.get(key);
-    if (raw) return JSON.parse(raw);
-  } catch (_) {
-    // ignore parse error
-  }
+const BOT_UA_PATTERN =
+  /bot|crawler|spider|headless|puppeteer|playwright|selenium|phantom|lighthouse|pagespeed|gtmetrix|pingdom|uptime|statuscake|curl|wget|python-requests|python-urllib|go-http-client|axios|node-fetch|undici|ahrefs|semrush|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|anthropic-ai|perplexitybot|ccbot|dataforseo|bingpreview|googlebot|bingbot|slurp|duckduckbot|yandex|baiduspider|facebookexternalhit|twitterbot|linkedinbot|whatsapp|applebot|scrapy|httpx|zgrab|censys|nmap|masscan|chrome-lighthouse/i;
+
+function isAutomatedRequest(request, body) {
+  if (body && body.isBot === true) return true;
+  const ua = request.headers.get('user-agent') || '';
+  if (!ua || ua.length < 12 || BOT_UA_PATTERN.test(ua)) return true;
+  const cfBotScore = Number(request.cf?.botManagement?.score);
+  if (Number.isFinite(cfBotScore) && cfBotScore > 0 && cfBotScore < 30) return true;
+  return false;
+}
+
+function loadDefaultBucket() {
   return {
     updatedAt: new Date().toISOString(),
     pageviews: 0,
+    botPageviews: 0,
     toolUses: 0,
     adRequests: 0,
     adFilled: 0,
@@ -40,6 +46,22 @@ async function loadStats(kv, key) {
     byPage: {},
     byPartner: {},
   };
+}
+
+async function loadStats(kv, key) {
+  if (!kv) return null;
+  try {
+    const raw = await kv.get(key);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.botPageviews !== 'number') parsed.botPageviews = 0;
+      if (typeof parsed.paypalClicks !== 'number') parsed.paypalClicks = 0;
+      return parsed;
+    }
+  } catch (_) {
+    // ignore parse error
+  }
+  return loadDefaultBucket();
 }
 
 export async function onRequestOptions() {
@@ -150,6 +172,7 @@ export async function onRequestPost(context) {
   const eventType = String(body.type || 'pageview');
   const page = String(body.page || '/').slice(0, 120);
   const partner = String(body.partner || '').slice(0, 80);
+  const isBot = isAutomatedRequest(context.request, body);
   const today = getTodayKey();
 
   const [allTimeRaw, dailyRaw] = await Promise.all([
@@ -161,6 +184,14 @@ export async function onRequestPost(context) {
 
   for (const bucket of [allTime, daily]) {
     bucket.updatedAt = new Date().toISOString();
+
+    if (isBot && eventType !== 'order_lead') {
+      if (eventType === 'pageview') {
+        bucket.botPageviews = (bucket.botPageviews || 0) + 1;
+      }
+      continue;
+    }
+
     if (!bucket.byPage[page]) {
       bucket.byPage[page] = {
         pageviews: 0,

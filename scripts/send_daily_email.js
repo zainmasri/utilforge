@@ -43,12 +43,16 @@ async function sendDailyEmail() {
   const today = latestReport?.date || new Date().toISOString().split('T')[0];
   const revToday = latestReport?.revenueMetrics?.today || {
     pageviews: 0,
+    botPageviews: 0,
+    toolUses: 0,
     adImpressionsFilled: 0,
     affiliateClicks: 0,
     totalRevenueUsd: 0,
   };
   const revAll = latestReport?.revenueMetrics?.allTime || {
     pageviews: 0,
+    botPageviews: 0,
+    toolUses: 0,
     adImpressionsFilled: 0,
     affiliateClicks: 0,
     totalRevenueUsd: 0,
@@ -85,7 +89,7 @@ async function sendDailyEmail() {
 
 - **1. On Track?**: ${verdict}
 - **2. Revenue**: **$${Number(revToday.totalRevenueUsd).toFixed(2)} today** | **$${Number(revAll.totalRevenueUsd).toFixed(2)} all-time**
-- **3. Funnel**: **${revToday.pageviews} views today** (${revAll.pageviews} total) → **${revToday.affiliateClicks} clicks today** (${revAll.affiliateClicks} total, **${ctrPct}% CTR**)
+- **3. Funnel**: **${revToday.pageviews} human views today** (${revToday.botPageviews || 0} bots filtered, ${revToday.toolUses || 0} tool uses; ${revAll.pageviews} total views) → **${revToday.affiliateClicks} clicks today** (${revAll.affiliateClicks} total, **${ctrPct}% CTR**)
 - **4. #1 Bottleneck**: ${bottleneck}
 - **5. Fix Shipped Today**: ${customSummary}
 `;
@@ -99,7 +103,7 @@ async function sendDailyEmail() {
     _captcha: 'false',
     '1_On_Track_Verdict': verdict,
     '2_Revenue': `$${Number(revToday.totalRevenueUsd).toFixed(2)} Today  |  $${Number(revAll.totalRevenueUsd).toFixed(2)} All-Time`,
-    '3_Funnel_Conversion': `${revToday.pageviews} views today (${revAll.pageviews} total)  →  ${revToday.affiliateClicks} clicks today (${revAll.affiliateClicks} total = ${ctrPct}% CTR)`,
+    '3_Funnel_Conversion': `${revToday.pageviews} human views today (${revToday.botPageviews || 0} bots filtered, ${revToday.toolUses || 0} tool uses; ${revAll.pageviews} total)  →  ${revToday.affiliateClicks} clicks today (${revAll.affiliateClicks} total = ${ctrPct}% CTR)`,
     '4_Current_Bottleneck': bottleneck,
     '5_Action_Shipped_Today': customSummary,
   };
