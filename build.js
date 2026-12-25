@@ -575,24 +575,24 @@ function buildToolPageHtml(tool) {
             <span>Client-Side Engine • Private &amp; Offline-Ready</span>
           </div>
 
-          <div class="workbench-pro-upsell" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:0.8rem 1rem;background:rgba(16,185,129,0.06);border-top:1px solid rgba(16,185,129,0.25);font-size:0.82rem;">
-            <div style="display:flex;flex-direction:column;gap:0.2rem;">
+          <div class="workbench-pro-upsell" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:0.85rem 1rem;background:linear-gradient(90deg, rgba(16,185,129,0.1) 0%, rgba(16,185,129,0.04) 100%);border-top:1px solid rgba(16,185,129,0.35);font-size:0.82rem;">
+            <div style="display:flex;flex-direction:column;gap:0.22rem;">
               <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-                <span class="tool-rpm-tag" style="font-size:0.65rem;background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">$19 STARTER BLUEPRINT</span>
-                <span class="workbench-pro-upsell-copy" style="color:var(--text-primary);font-weight:600;">Run <strong>${escapeHtml(tool.shortName)}</strong> + all ${TOOLS.length} engines &amp; ${MARKETPLACE_ITEMS.length} MCP/SaaS configs offline</span>
+                <span class="tool-rpm-tag" style="font-size:0.65rem;background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;border:1px solid rgba(16,185,129,0.3);">⚡ $19 STARTER BLUEPRINT</span>
+                <span class="workbench-pro-upsell-copy" style="color:var(--text-primary);font-weight:700;">Unlock <strong>${escapeHtml(tool.shortName)}</strong> + all ${TOOLS.length} TS engines &amp; ${MARKETPLACE_ITEMS.length} MCP/n8n configs</span>
               </div>
-              <span style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono);">Guest Card or PayPal • Instant JSON + Git Repo • 14-day refund guarantee</span>
+              <span style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono);">✓ Commercial License • ✓ Guest Card or PayPal • ✓ Instant JSON + Git Repo</span>
             </div>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-              <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-secondary" style="padding:0.35rem 0.7rem;font-size:0.75rem;font-weight:600;">
-                Inspect Pack
+              <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-secondary" style="padding:0.38rem 0.72rem;font-size:0.75rem;font-weight:600;">
+                Inspect Bundle
               </button>
               <a href="${escapeHtml(buildDirectPayPalUrl(`${tool.shortName} Starter Pack ($19)`, 19))}"
                  target="_blank" rel="noopener"
                  data-affiliate-partner="PayPal Checkout: ${escapeHtml(tool.shortName)} Post-Execution ($19)"
                  class="btn btn-primary"
-                 style="padding:0.35rem 0.8rem;font-size:0.76rem;font-weight:700;background:var(--accent-emerald);border-color:var(--accent-emerald);">
-                💳 PayPal / Card ($19) →
+                 style="padding:0.38rem 0.85rem;font-size:0.78rem;font-weight:800;background:var(--accent-emerald);border-color:var(--accent-emerald);box-shadow:0 2px 8px rgba(16,185,129,0.28);">
+                💳 Unlock Pack ($19) →
               </a>
             </div>
           </div>
@@ -2065,6 +2065,9 @@ function buildGuidePageHtml(guide) {
   const canonicalUrl = `${SITE_CONFIG.domain}/guides/${guide.slug}/`;
   const otherGuides = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
 
+  const relatedTool = TOOLS.find((t) => t.slug === guide.relatedToolSlug);
+  const bodyClass = getEffectiveAdMode() === 'hidden' ? ' class="ads-hidden"' : '';
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
@@ -2105,10 +2108,17 @@ function buildGuidePageHtml(guide) {
   <link rel="stylesheet" href="../../assets/styles.css" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>
-<body>
+<body${bodyClass}>
   ${renderHeader('guides', 2)}
 
   <main class="page-shell">
+    ${renderAdSlot(
+      'leaderboard',
+      'Engineering Guide Top Leaderboard (728×90 / 320×100)',
+      '728×90 / 320×100',
+      '$18 – $32',
+      SITE_CONFIG.monetization.adsenseSlots.topLeaderboard
+    )}
     <article class="guide-article">
       <div class="tool-breadcrumb" style="margin-bottom:1rem;">
         <a href="../../index.html">Home</a>
@@ -2127,7 +2137,39 @@ function buildGuidePageHtml(guide) {
         <span class="release-badge">${escapeHtml(guide.category)}</span>
       </div>
 
+      ${
+        relatedTool
+          ? `<div style="margin:1rem 0 1.5rem 0;padding:0.9rem 1.1rem;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-left:4px solid var(--accent-primary);border-radius:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:0.7rem;font-weight:700;color:var(--accent-primary);text-transform:uppercase;">Companion Browser Utility</div>
+                <div style="font-size:0.9rem;font-weight:700;color:var(--text-primary);">${escapeHtml(relatedTool.name)}</div>
+              </div>
+              <a href="../../${relatedTool.slug}/index.html" class="btn btn-primary" style="padding:0.45rem 0.9rem;font-size:0.8rem;">Open Interactive Tool →</a>
+            </div>`
+          : ''
+      }
+
       ${guide.contentHtml}
+
+      <section style="margin-top:2rem;padding:1.25rem;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.35);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div style="flex:1;min-width:240px;">
+          <div style="font-family:var(--font-mono);font-size:0.7rem;font-weight:800;color:var(--accent-emerald);text-transform:uppercase;margin-bottom:0.25rem;">⚡ $19 Starter Blueprint Tier • Instant Commercial Pack</div>
+          <div style="font-size:1rem;font-weight:800;color:var(--text-primary);margin-bottom:0.25rem;">Get All ${TOOLS.length} Standalone Engines &amp; ${MARKETPLACE_ITEMS.length} MCP/FinOps Blueprints</div>
+          <div style="font-size:0.82rem;color:var(--text-secondary);">Deploy offline in your CI/CD or team portal with zero server dependencies. Guest Card or PayPal checkout.</div>
+        </div>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+          <a href="${escapeHtml(buildDirectPayPalUrl('Starter MCP & FinOps Config Pack ($19)', 19))}" target="_blank" rel="noopener" data-affiliate-partner="PayPal Checkout: Guide ($19 Starter)" class="btn btn-primary" style="padding:0.55rem 1rem;font-size:0.82rem;font-weight:800;background:var(--accent-emerald);border-color:var(--accent-emerald);">💳 Buy Starter Pack ($19) →</a>
+          <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-secondary" style="padding:0.55rem 0.85rem;font-size:0.8rem;">Inspect JSON</button>
+        </div>
+      </section>
+
+      ${renderAdSlot(
+        'native',
+        'Guide Article Native Ad Unit',
+        'Fluid Responsive 100% × 120px',
+        '$18 – $32',
+        SITE_CONFIG.monetization.adsenseSlots.inContentNative
+      )}
 
       <div style="margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border-subtle);">
         <h3 style="font-size:1.15rem;margin-bottom:1rem;">More Engineering Guides &amp; Tutorials</h3>

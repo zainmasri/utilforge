@@ -3974,6 +3974,163 @@ server: cloudflare`,
       },
     ],
   },
+  {
+    id: 'github-actions-ci-cd-runner-cost-calculator',
+    slug: 'github-actions-ci-cd-runner-cost-calculator',
+    name: 'GitHub Actions vs. Self-Hosted Runners & BuildJet/Depot CI/CD Cost Calculator',
+    shortName: 'GitHub Actions CI/CD Cost Calc',
+    category: 'DevOps & Cloud',
+    partnerSlug: 'digitalocean-cloud',
+    engine: 'ciCdRunnerCostEngine',
+    primaryKeyword: 'github actions pricing calculator self hosted runners',
+    secondaryKeywords: [
+      'github actions vs self hosted runner cost comparison',
+      'github actions macos linux runner minute overage calculator',
+      'buildjet vs depot vs runs on github actions cost',
+      'ci cd build time engineering productivity roi',
+    ],
+    estMonthlySearches: '92,000',
+    estRpmUsd: '$58 – $110',
+    competitionLevel: 'Low',
+    headline: 'Compare GitHub Actions Hosted Minutes vs. Self-Hosted, Ephemeral AWS & Cloud Runners',
+    subtitle:
+      'Model monthly CI/CD build minutes, GitHub plan included quotas (Free/Pro/Team/Enterprise), 4–16 vCPU larger-runner multipliers, macOS runner surcharges, and developer wait-time ROI.',
+    metaDescription:
+      'Free GitHub Actions and CI/CD runner cost calculator. Compare GitHub-hosted Linux/macOS billing against self-hosted Hetzner/DigitalOcean, RunsOn AWS, and BuildJet/Depot runners locally.',
+    badge: 'CI/CD & DevOps FinOps',
+    options: [
+      {
+        id: 'githubPlan',
+        label: 'GitHub Plan Tier',
+        type: 'select',
+        value: 'team',
+        choices: [
+          { value: 'free', label: 'GitHub Free (2,000 min/mo included)' },
+          { value: 'pro', label: 'GitHub Pro / Team (3,000 min/mo included)' },
+          { value: 'enterprise', label: 'GitHub Enterprise (50,000 min/mo included)' },
+        ],
+      },
+      {
+        id: 'runnerOsProfile',
+        label: 'Runner Machine Size',
+        type: 'select',
+        value: 'linux_4core',
+        choices: [
+          { value: 'linux_2core', label: 'Linux 2-vCPU Standard ($0.008/min)' },
+          { value: 'linux_4core', label: 'Linux 4-vCPU Larger Runner ($0.016/min)' },
+          { value: 'linux_8core', label: 'Linux 8-vCPU Heavy Build ($0.032/min)' },
+          { value: 'macos_m1', label: 'macOS M1/M2 Mobile Build ($0.08–$0.16/min)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        monthlyPipelineRuns: 1400,
+        avgBuildMinutes: 14,
+        engineersCount: 12,
+        teamHourlyRateUsd: 95,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Select your GitHub Plan Tier (Free, Pro/Team, or Enterprise) to deduct included free CI/CD minutes.',
+      'Choose your runner OS and vCPU tier (2-core, 4-core, 8-core Linux, or macOS M1/M2).',
+      'Enter monthly pipeline runs, average build duration (minutes), team size, and engineer hourly cost.',
+      'Compare monthly runner spend and developer wait-time savings across GitHub Hosted, BuildJet/Depot, and self-hosted ephemeral cloud runners.',
+    ],
+    faqs: [
+      {
+        q: 'How much cheaper are self-hosted or third-party ephemeral GitHub Actions runners?',
+        a: 'Managed ephemeral runner providers (like RunsOn, BuildJet, and Depot) or dedicated Hetzner/DigitalOcean VMs typically cut per-minute CI/CD compute bills by 55%–80% while delivering 2× faster NVMe cache speeds than standard GitHub-hosted 2-vCPU runners.',
+      },
+      {
+        q: 'Why do macOS GitHub Actions runners burn through included minutes so fast?',
+        a: 'GitHub Actions applies a 10× minute multiplier on macOS runners (1 macOS minute consumes 10 included Linux minutes) and charges $0.08–$0.16/minute in overages—making iOS/React Native builds expensive at scale.',
+      },
+      {
+        q: 'Does faster CI/CD build speed actually save more money than runner compute?',
+        a: 'Yes. Shaving 6 minutes off 1,400 monthly PR builds saves 140 hours of active developer context-switching every month—often worth $10,000+ in engineering throughput compared to a $150–$400 monthly runner bill.',
+      },
+    ],
+  },
+  {
+    id: 'redis-elasticache-vs-upstash-valkey-cost-calculator',
+    slug: 'redis-elasticache-vs-upstash-valkey-cost-calculator',
+    name: 'Redis & Valkey Cost Calculator (AWS ElastiCache vs. Upstash vs. Redis Cloud vs. Self-Hosted)',
+    shortName: 'Redis & Valkey Cost Calc',
+    category: 'Data & Analytics',
+    partnerSlug: 'cloudflare-workers',
+    engine: 'redisCacheCostEngine',
+    primaryKeyword: 'aws elasticache vs upstash redis vs valkey cost calculator',
+    secondaryKeywords: [
+      'upstash serverless redis pricing calculator',
+      'aws elasticache valkey multi az cost estimator',
+      'redis cloud vs self hosted valkey tco',
+      'serverless rate limiting cache cost per million commands',
+    ],
+    estMonthlySearches: '79,000',
+    estRpmUsd: '$56 – $106',
+    competitionLevel: 'Low',
+    headline: 'Compare In-Memory Cache & Rate-Limiter Bills Across ElastiCache, Upstash, Redis Cloud & Valkey',
+    subtitle:
+      'Model working-set RAM (GB), monthly cache commands (millions), Multi-AZ high availability, and cross-AZ data transfer across AWS ElastiCache (Redis/Valkey), Upstash Serverless, Redis Cloud, and self-hosted Valkey.',
+    metaDescription:
+      'Free Redis and Valkey cloud pricing calculator. Compare AWS ElastiCache, Upstash Serverless Redis, Redis Cloud, and self-hosted Valkey TCO with Multi-AZ and command volume modeling locally.',
+    badge: 'Cache & In-Memory FinOps',
+    options: [
+      {
+        id: 'haMode',
+        label: 'High Availability Topology',
+        type: 'select',
+        value: 'multi_az_replica',
+        choices: [
+          { value: 'single_node', label: 'Single Primary Node (Dev / Non-Critical Cache)' },
+          { value: 'multi_az_replica', label: 'Multi-AZ Primary + Read Replica (Production HA)' },
+        ],
+      },
+      {
+        id: 'workloadPattern',
+        label: 'Traffic Burst Profile',
+        type: 'select',
+        value: 'steady_api',
+        choices: [
+          { value: 'steady_api', label: '24/7 High-Throughput SaaS API & Sessions' },
+          { value: 'bursty_edge', label: 'Bursty Serverless / Edge Rate Limiting (Idle Nights)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        datasetRamGb: 6,
+        monthlyCommandsMillion: 180,
+        avgValueSizeKb: 2,
+        replicationTransferGb: 250,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Choose Single Node vs. Production Multi-AZ Primary + Replica high availability.',
+      'Select whether traffic is steady 24/7 API load or bursty serverless/edge traffic.',
+      'Enter working-set dataset RAM (GB), monthly Redis commands (millions), average value size (KB), and cross-AZ transfer.',
+      'Compare base cluster compute, per-command fees, storage, and network overhead across all 4 Redis/Valkey options.',
+    ],
+    faqs: [
+      {
+        q: 'When is Upstash Serverless Redis cheaper than AWS ElastiCache?',
+        a: 'For bursty serverless APIs, edge middleware, and low-to-medium command volumes (under ~150M commands/mo), Upstash charges $0.20 per 100K commands with zero 24/7 EC2 node minimums—saving 60%–85% over always-on Multi-AZ ElastiCache instances.',
+      },
+      {
+        q: 'How much does switching AWS ElastiCache from Redis to Valkey save?',
+        a: 'AWS ElastiCache for Valkey (the Linux Foundation open-source Redis fork) is priced ~20% lower per node-hour on standard instances and ~33% lower on serverless ElastiCache compared to proprietary Redis OSS versions.',
+      },
+      {
+        q: 'Why does self-hosted Valkey on DigitalOcean or Hetzner beat managed cloud caches at scale?',
+        a: 'Once a production workload exceeds 250M+ commands/month and 8+ GB RAM, pay-per-command serverless caches become expensive while dedicated NVMe VPS nodes running Valkey cost a flat $24–$48/month with zero command fees.',
+      },
+    ],
+  },
 ];
 
 

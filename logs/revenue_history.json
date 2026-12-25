@@ -2220,12 +2220,14 @@
     }
   },
   {
-    "checkedAt": "2026-12-25T03:57:50.538Z",
+    "checkedAt": "2026-12-25T05:05:41.122Z",
     "date": "2026-12-25",
     "siteHealth": {
       "domain": "https://getutilforge.com",
       "homeStatus": 200,
-      "homeLatencyMs": 536,
+      "homeLatencyMs": 699,
+      "notFoundStatus": 404,
+      "real404Active": true,
       "totalStaticPages": 535,
       "utilityToolsCount": 60,
       "comparisonCalculatorsCount": 427,
@@ -2248,6 +2250,8 @@
     "revenueMetrics": {
       "today": {
         "pageviews": 0,
+        "botPageviews": 1,
+        "toolUses": 0,
         "adImpressionsFilled": 0,
         "adsenseClicks": 0,
         "affiliateClicks": 0,
@@ -2258,6 +2262,8 @@
       },
       "allTime": {
         "pageviews": 816,
+        "botPageviews": 1,
+        "toolUses": 0,
         "adImpressionsFilled": 5,
         "adsenseClicks": 0,
         "affiliateClicks": 34,

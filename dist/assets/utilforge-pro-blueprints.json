@@ -1,9 +1,9 @@
 {
   "bundleName": "UtilForge Pro MCP, SaaS Boilerplate & FinOps Blueprint Pack",
-  "generatedAt": "2026-12-25T04:04:25.459Z",
-  "toolsCount": 60,
-  "compareCount": 427,
-  "marketplaceCount": 33,
+  "generatedAt": "2026-12-25T06:13:04.434Z",
+  "toolsCount": 62,
+  "compareCount": 446,
+  "marketplaceCount": 35,
   "repositoryUrl": "https://github.com/zainmasri/utilforge",
   "supportEmail": "zainmasri123@gmail.com",
   "items": [
@@ -415,6 +415,30 @@
         "Zero cross-AZ transfer fees and automatic global edge backpressure control"
       ],
       "blueprint": "{\n  \"name\": \"edge-event-bus-worker\",\n  \"queues\": {\n    \"producers\": [\n      {\n        \"queue\": \"ingest-events\",\n        \"binding\": \"EVENT_QUEUE\"\n      }\n    ],\n    \"consumers\": [\n      {\n        \"queue\": \"ingest-events\",\n        \"max_batch_size\": 25,\n        \"dead_letter_queue\": \"ingest-dlq\"\n      }\n    ]\n  }\n}"
+    },
+    {
+      "slug": "github-actions-ephemeral-runner-kit",
+      "name": "FastRunner CI Kit — Ephemeral Self-Hosted GitHub Actions Runners on Hetzner & AWS",
+      "category": "SaaS Boilerplates",
+      "stack": "Terraform • Packer • Docker • GitHub App Webhook",
+      "features": [
+        "Zero persistent state leaks—every CI job runs inside an isolated ephemeral VM snapshot",
+        "Local NVMe Docker layer & pnpm/cargo cache warming for 2.5× faster PR builds",
+        "Includes Slack build-cost alerting and automatic idle runner reaper scripts"
+      ],
+      "blueprint": "{\n  \"autoscaler\": \"github-app-webhook-lambda\",\n  \"runnerPool\": {\n    \"provider\": \"hetzner-cx42-nvme\",\n    \"vcpus\": 8,\n    \"ramGb\": 16,\n    \"costPerHourUsd\": 0.03\n  },\n  \"ephemeralMode\": true,\n  \"estimatedCiSavingsPct\": 76\n}"
+    },
+    {
+      "slug": "valkey-edge-rate-limiter-mcp",
+      "name": "EdgeCache & RateLimit Kit — Valkey + Upstash Semantic LLM Cache & API Limiter",
+      "category": "MCP Servers & Agent Skills",
+      "stack": "TypeScript • Valkey / Upstash Redis • Cloudflare Workers • MCP",
+      "features": [
+        "Atomic Lua sliding-window rate limiter with RFC-compliant Retry-After headers",
+        "Dual adapter supporting Upstash REST (Edge/Workers) and TCP Valkey clusters",
+        "Includes MCP server tool to inspect hot keys, cache hit ratios, and memory fragmentation"
+      ],
+      "blueprint": "{\n  \"mcpServers\": {\n    \"valkey-cache-inspector\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-valkey-finops\"\n      ],\n      \"env\": {\n        \"REDIS_URL\": \"rediss://readonly@valkey.internal:6379\",\n        \"TRACK_HOT_PREFIXES\": \"ratelimit:,llmcache:\"\n      }\n    }\n  }\n}"
     }
   ]
 }

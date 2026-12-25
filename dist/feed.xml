@@ -4,7 +4,7 @@
     <title>UtilForge — Developer Utilities, Cloud Cost Calculators &amp; MCP Marketplace</title>
     <link>https://getutilforge.com/</link>
     <description>Zero-Server Client-Side Data &amp; File Utilities</description>
-    <lastBuildDate>Fri, 25 Dec 2026 04:04:25 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 06:13:04 GMT</lastBuildDate>
     <item>
       <title>JSON ↔ CSV Converter &amp; Nested Flattener</title>
       <link>https://getutilforge.com/json-to-csv/</link>
@@ -366,6 +366,18 @@
       <description>Free Kafka vs SQS vs Cloudflare Queues cost calculator. Model daily GB ingested, message payload size, consumer fan-out, and cross-AZ replication fees locally.</description>
     </item>
     <item>
+      <title>GitHub Actions vs. Self-Hosted Runners &amp; BuildJet/Depot CI/CD Cost Calculator</title>
+      <link>https://getutilforge.com/github-actions-ci-cd-runner-cost-calculator/</link>
+      <guid>https://getutilforge.com/github-actions-ci-cd-runner-cost-calculator/</guid>
+      <description>Free GitHub Actions and CI/CD runner cost calculator. Compare GitHub-hosted Linux/macOS billing against self-hosted Hetzner/DigitalOcean, RunsOn AWS, and BuildJet/Depot runners locally.</description>
+    </item>
+    <item>
+      <title>Redis &amp; Valkey Cost Calculator (AWS ElastiCache vs. Upstash vs. Redis Cloud vs. Self-Hosted)</title>
+      <link>https://getutilforge.com/redis-elasticache-vs-upstash-valkey-cost-calculator/</link>
+      <guid>https://getutilforge.com/redis-elasticache-vs-upstash-valkey-cost-calculator/</guid>
+      <description>Free Redis and Valkey cloud pricing calculator. Compare AWS ElastiCache, Upstash Serverless Redis, Redis Cloud, and self-hosted Valkey TCO with Multi-AZ and command volume modeling locally.</description>
+    </item>
+    <item>
       <title>ShipStack Pro — Next.js 15 + Stripe + Supabase AI SaaS Boilerplate ($199 Lifetime)</title>
       <link>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</link>
       <guid>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</guid>
@@ -562,6 +574,18 @@
       <link>https://getutilforge.com/marketplace/cloudflare-queues-event-bus-kit/</link>
       <guid>https://getutilforge.com/marketplace/cloudflare-queues-event-bus-kit/</guid>
       <description>Production Cloudflare Workers consumer/producer boilerplate with exponential backoff, idempotency keys in Durable Objects, and batch AI/webhook fan-out.</description>
+    </item>
+    <item>
+      <title>FastRunner CI Kit — Ephemeral Self-Hosted GitHub Actions Runners on Hetzner &amp; AWS ($49 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/github-actions-ephemeral-runner-kit/</link>
+      <guid>https://getutilforge.com/marketplace/github-actions-ephemeral-runner-kit/</guid>
+      <description>Production Terraform modules and GitHub App autoscaler that spin up fresh 8-vCPU NVMe runners per workflow job on AWS Spot or Hetzner Cloud and terminate cleanly after completion.</description>
+    </item>
+    <item>
+      <title>EdgeCache &amp; RateLimit Kit — Valkey + Upstash Semantic LLM Cache &amp; API Limiter ($49 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/valkey-edge-rate-limiter-mcp/</link>
+      <guid>https://getutilforge.com/marketplace/valkey-edge-rate-limiter-mcp/</guid>
+      <description>Production TypeScript middleware + MCP inspector supporting both self-hosted Valkey and Upstash Serverless Redis with atomic Lua scripts and per-tenant token bucket quotas.</description>
     </item>
   </channel>
 </rss>

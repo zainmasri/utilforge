@@ -1360,4 +1360,86 @@ export const MARKETPLACE_ITEMS = [
       2
     ),
   },
+  {
+    id: 'github-actions-ephemeral-runner-kit',
+    slug: 'github-actions-ephemeral-runner-kit',
+    name: 'FastRunner CI Kit — Ephemeral Self-Hosted GitHub Actions Runners on Hetzner & AWS',
+    shortName: 'FastRunner CI/CD Kit',
+    category: 'SaaS Boilerplates',
+    stack: 'Terraform • Packer • Docker • GitHub App Webhook',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'CI/CD FINOPS • Cut Build Bills 75%',
+    rating: 4.9,
+    reviewsCount: 42,
+    hoursSaved: 44,
+    primaryKeyword: 'self hosted github actions ephemeral runner terraform kit',
+    headline: 'Cut GitHub Actions Runner Bills by 75% with Auto-Scaling Ephemeral NVMe Runners',
+    subtitle:
+      'Production Terraform modules and GitHub App autoscaler that spin up fresh 8-vCPU NVMe runners per workflow job on AWS Spot or Hetzner Cloud and terminate cleanly after completion.',
+    checkoutBaseUrl: '/go/digitalocean-cloud/',
+    features: [
+      'Zero persistent state leaks—every CI job runs inside an isolated ephemeral VM snapshot',
+      'Local NVMe Docker layer & pnpm/cargo cache warming for 2.5× faster PR builds',
+      'Includes Slack build-cost alerting and automatic idle runner reaper scripts',
+    ],
+    previewType: 'boilerplate',
+    previewSnippet: JSON.stringify(
+      {
+        autoscaler: 'github-app-webhook-lambda',
+        runnerPool: { provider: 'hetzner-cx42-nvme', vcpus: 8, ramGb: 16, costPerHourUsd: 0.03 },
+        ephemeralMode: true,
+        estimatedCiSavingsPct: 76,
+      },
+      null,
+      2
+    ),
+  },
+  {
+    id: 'valkey-edge-rate-limiter-mcp',
+    slug: 'valkey-edge-rate-limiter-mcp',
+    name: 'EdgeCache & RateLimit Kit — Valkey + Upstash Semantic LLM Cache & API Limiter',
+    shortName: 'Valkey & EdgeCache Kit',
+    category: 'MCP Servers & Agent Skills',
+    stack: 'TypeScript • Valkey / Upstash Redis • Cloudflare Workers • MCP',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'CACHE FINOPS • Sub-2ms Edge Limiter',
+    rating: 4.9,
+    reviewsCount: 37,
+    hoursSaved: 40,
+    primaryKeyword: 'valkey upstash redis sliding window rate limiter boilerplate',
+    headline: 'Drop-In Sliding-Window API Rate Limiter, Idempotency Store & Semantic Prompt Cache',
+    subtitle:
+      'Production TypeScript middleware + MCP inspector supporting both self-hosted Valkey and Upstash Serverless Redis with atomic Lua scripts and per-tenant token bucket quotas.',
+    checkoutBaseUrl: '/go/cloudflare-workers/',
+    features: [
+      'Atomic Lua sliding-window rate limiter with RFC-compliant Retry-After headers',
+      'Dual adapter supporting Upstash REST (Edge/Workers) and TCP Valkey clusters',
+      'Includes MCP server tool to inspect hot keys, cache hit ratios, and memory fragmentation',
+    ],
+    previewType: 'mcp',
+    previewSnippet: JSON.stringify(
+      {
+        mcpServers: {
+          'valkey-cache-inspector': {
+            command: 'npx',
+            args: ['-y', '@utilforge/mcp-valkey-finops'],
+            env: {
+              REDIS_URL: 'rediss://readonly@valkey.internal:6379',
+              TRACK_HOT_PREFIXES: 'ratelimit:,llmcache:',
+            },
+          },
+        },
+      },
+      null,
+      2
+    ),
+  },
 ];

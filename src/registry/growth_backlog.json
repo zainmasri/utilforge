@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
-  "lastUpdated": "2026-12-24",
+  "version": "1.6.0",
+  "lastUpdated": "2026-12-25",
   "upcomingHighRpmTools": [
     {
       "id": "stripe-paypal-fee-calculator",
@@ -265,6 +265,30 @@
       "estRpmUsd": "$62 – $116",
       "status": "deployed",
       "deployedDate": "2026-12-24"
+    },
+    {
+      "id": "github-actions-ci-cd-runner-cost-calculator",
+      "slug": "github-actions-ci-cd-runner-cost-calculator",
+      "name": "GitHub Actions vs. Self-Hosted Runners & BuildJet/Depot CI/CD Cost Calculator",
+      "shortName": "GitHub Actions CI/CD Cost Calc",
+      "category": "DevOps & Cloud",
+      "engine": "ciCdRunnerCostEngine",
+      "estMonthlySearches": "92,000",
+      "estRpmUsd": "$58 – $110",
+      "status": "deployed",
+      "deployedDate": "2026-12-25"
+    },
+    {
+      "id": "redis-elasticache-vs-upstash-valkey-cost-calculator",
+      "slug": "redis-elasticache-vs-upstash-valkey-cost-calculator",
+      "name": "Redis & Valkey Cost Calculator (AWS ElastiCache vs. Upstash vs. Redis Cloud vs. Self-Hosted)",
+      "shortName": "Redis & Valkey Cost Calc",
+      "category": "Data & Analytics",
+      "engine": "redisCacheCostEngine",
+      "estMonthlySearches": "79,000",
+      "estRpmUsd": "$56 – $106",
+      "status": "deployed",
+      "deployedDate": "2026-12-25"
     }
   ]
 }

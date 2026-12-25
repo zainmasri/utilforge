@@ -467,6 +467,18 @@ export const MATRIX_VERTICALS = [
         bestFor: 'AWS Lambda event decoupling & dead-letter queue retries',
         affiliateUrl: '#affiliate-aws',
       },
+      {
+        id: 'aws-fargate',
+        name: 'AWS Fargate Serverless Containers',
+        provider: 'Amazon Web Services',
+        baseMonthlyUsd: 12,
+        costPerMillionReqs: 0.55,
+        costPerGbStorage: 0.09,
+        coldStartMs: '15–45 s (ECS Task Cold Provision)',
+        freeTier: 'Pay-per-vCPU-second (no cluster EC2 management)',
+        bestFor: 'Long-running ECS Docker tasks inside private AWS VPCs',
+        affiliateUrl: '#affiliate-aws',
+      },
     ],
   },
   {

@@ -6758,6 +6758,324 @@
         summary: `Best option: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs Confluent ($${confluentTotal.toFixed(2)}/mo) • ${totalMessagesMillions.toFixed(1)}M msgs/mo.`,
       };
     },
+
+    ciCdRunnerCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { monthlyPipelineRuns: isNaN(num) || num <= 0 ? 1400 : num };
+      }
+
+      const githubPlan = opts.githubPlan || 'team';
+      const runnerOsProfile = opts.runnerOsProfile || 'linux_4core';
+
+      const monthlyRuns = Math.max(10, Number(data.monthlyPipelineRuns ?? 1400));
+      const avgBuildMin = Math.max(1, Number(data.avgBuildMinutes ?? 14));
+      const engineersCount = Math.max(1, Number(data.engineersCount ?? 12));
+      const hourlyRate = Math.max(15, Number(data.teamHourlyRateUsd ?? 95));
+
+      const totalMinutes = monthlyRuns * avgBuildMin;
+      const includedLinuxMins = githubPlan === 'enterprise' ? 50000 : githubPlan === 'pro' ? 3000 : 2000;
+
+      const ghRateMap = {
+        linux_2core: { rate: 0.008, mult: 1, label: 'Linux 2-vCPU' },
+        linux_4core: { rate: 0.016, mult: 2, label: 'Linux 4-vCPU' },
+        linux_8core: { rate: 0.032, mult: 4, label: 'Linux 8-vCPU' },
+        macos_m1: { rate: 0.08, mult: 10, label: 'macOS M1/M2' },
+      };
+      const profile = ghRateMap[runnerOsProfile] || ghRateMap.linux_4core;
+      const effectiveIncluded = Math.floor(includedLinuxMins / profile.mult);
+      const ghBillableMins = Math.max(0, totalMinutes - effectiveIncluded);
+      const ghHostedTotal = ghBillableMins * profile.rate;
+
+      const buildjetRate = profile.rate * (runnerOsProfile === 'macos_m1' ? 0.55 : 0.45);
+      const buildjetMinutes = totalMinutes * 0.65; // ~35% faster NVMe CPU
+      const buildjetTotal = buildjetMinutes * buildjetRate;
+
+      const runsOnRate = profile.rate * (runnerOsProfile === 'macos_m1' ? 0.5 : 0.25);
+      const runsOnMinutes = totalMinutes * 0.6;
+      const runsOnLicense = 29;
+      const runsOnTotal = runsOnLicense + runsOnMinutes * runsOnRate;
+
+      const hetznerNodes = Math.max(1, Math.ceil((totalMinutes / 60) / 360));
+      const selfHostedTotal =
+        runnerOsProfile === 'macos_m1'
+          ? Math.max(1, Math.ceil(hetznerNodes / 2)) * 99
+          : hetznerNodes * 24;
+
+      const providers = [
+        {
+          name: 'Self-Hosted Ephemeral (Hetzner / DigitalOcean)',
+          perMinRate: selfHostedTotal / Math.max(1, totalMinutes),
+          effectiveMins: Math.round(totalMinutes * 0.58),
+          monthlyComputeUsd: selfHostedTotal,
+          speedupPct: 42,
+          badge: 'Lowest Infra Cost',
+        },
+        {
+          name: 'RunsOn / AWS Spot Ephemeral Runners',
+          perMinRate: runsOnRate,
+          effectiveMins: Math.round(runsOnMinutes),
+          monthlyComputeUsd: runsOnTotal,
+          speedupPct: 40,
+          badge: 'AWS VPC Native',
+        },
+        {
+          name: 'BuildJet / Depot Managed Fast Runners',
+          perMinRate: buildjetRate,
+          effectiveMins: Math.round(buildjetMinutes),
+          monthlyComputeUsd: buildjetTotal,
+          speedupPct: 35,
+          badge: 'Zero-Ops Drop-In',
+        },
+        {
+          name: `GitHub-Hosted (${profile.label})`,
+          perMinRate: profile.rate,
+          effectiveMins: totalMinutes,
+          monthlyComputeUsd: ghHostedTotal,
+          speedupPct: 0,
+          badge: 'Default Baseline',
+        },
+      ].sort((a, b) => a.monthlyComputeUsd - b.monthlyComputeUsd);
+
+      const cheapest = providers[0];
+      const annualComputeSavings = Math.max(0, (ghHostedTotal - cheapest.monthlyComputeUsd) * 12);
+      const hoursSavedMonthly = ((totalMinutes - cheapest.effectiveMins) / 60) * 0.5;
+      const devProductivityValueMonthly = hoursSavedMonthly * hourlyRate;
+
+      const report = {
+        githubPlan,
+        runnerOsProfile,
+        workload: {
+          monthlyPipelineRuns: monthlyRuns,
+          rawBuildMinutesPerMonth: totalMinutes,
+          includedMinutesUsed: Math.min(totalMinutes, effectiveIncluded),
+          engineersCount,
+        },
+        providers: providers.map((p) => ({
+          runnerPlatform: p.name,
+          effectiveBuildMinutes: p.effectiveMins,
+          monthlyRunnerBillUsd: Number(p.monthlyComputeUsd.toFixed(2)),
+          speedupVsGitHubPct: p.speedupPct,
+        })),
+        annualInfraSavingsVsGitHubUsd: Number(annualComputeSavings.toFixed(2)),
+        monthlyEngineerHoursRecovered: Number(hoursSavedMonthly.toFixed(1)),
+        monthlyProductivityValueUsd: Number(devProductivityValueMonthly.toFixed(0)),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">CI/CD &amp; GITHUB ACTIONS FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${monthlyRuns.toLocaleString()} Runs/mo (${totalMinutes.toLocaleString()} mins) • ${escapeHtml(profile.label)}</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">INFRA + DEV TIME SAVINGS</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">Save $${annualComputeSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr (+${hoursSavedMonthly.toFixed(0)} dev hrs/mo)</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">CI/CD Runner Option</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Effective Mins</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Speedup</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Monthly Bill</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${providers
+                  .map(
+                    (p, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(p.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(p.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">${p.effectiveMins.toLocaleString()}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);color:var(--accent-emerald);">${p.speedupPct > 0 ? `-${p.speedupPct}% time` : 'Baseline'}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${p.monthlyComputeUsd.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Spin Up Dedicated Ephemeral CI/CD Runners with NVMe Caching</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Cut GitHub Actions per-minute costs by 60–80% with $200 free 60-day infrastructure credit on DigitalOcean.</div>
+            </div>
+            <a href="/go/digitalocean-cloud/" target="_blank" rel="noopener sponsored" data-affiliate-partner="DigitalOcean Cloud & GPUs" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Claim $200 Runner Credit →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `GitHub Hosted $${ghHostedTotal.toFixed(2)}/mo vs ${cheapest.name.split(' ')[0]} $${cheapest.monthlyComputeUsd.toFixed(2)}/mo • Saves $${annualComputeSavings.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr.`,
+      };
+    },
+
+    redisCacheCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { monthlyCommandsMillion: isNaN(num) || num <= 0 ? 180 : num };
+      }
+
+      const haMode = opts.haMode || 'multi_az_replica';
+      const workloadPattern = opts.workloadPattern || 'steady_api';
+
+      const ramGb = Math.max(0.25, Number(data.datasetRamGb ?? 6));
+      const commandsMillion = Math.max(1, Number(data.monthlyCommandsMillion ?? 180));
+      const avgValueKb = Math.max(0.1, Number(data.avgValueSizeKb ?? 2));
+      const transferGb = Math.max(0, Number(data.replicationTransferGb ?? 250));
+
+      const isHa = haMode === 'multi_az_replica';
+      const nodeCount = isHa ? 2 : 1;
+      const crossAzCost = isHa ? transferGb * 0.02 : 0;
+
+      // 1. Self-Hosted Valkey on Dedicated Cloud VPS / DigitalOcean
+      const vpsNodeCost = ramGb <= 2 ? 12 : ramGb <= 8 ? 24 : ramGb <= 16 ? 48 : Math.ceil(ramGb / 16) * 48;
+      const valkeyTotal = vpsNodeCost * nodeCount + (isHa ? transferGb * 0.005 : 0);
+
+      // 2. Upstash Serverless Redis ($0.20 per 100K commands = $2.00 per 1M commands, 500K free; $0.25/GB storage; bursty benefits from no idle node)
+      const upstashCmdUnits = Math.max(0, commandsMillion - 0.5) * (workloadPattern === 'bursty_edge' ? 1.0 : 1.0);
+      const upstashCmdCost = upstashCmdUnits * 2.0 * (avgValueKb > 4 ? Math.ceil(avgValueKb / 4) : 1);
+      const upstashStorageCost = ramGb * 0.25 * (isHa ? 1.2 : 1);
+      const upstashTotal = upstashCmdCost + upstashStorageCost;
+
+      // 3. AWS ElastiCache for Valkey (cache.r7g tier: ~$0.092/hr for 13GB -> ~$67/node/mo; smaller t4g.medium 3GB ~$35/node/mo)
+      const elastiNodeUnit = ramGb <= 1.5 ? 22 : ramGb <= 3.2 ? 42 : ramGb <= 13 ? 88 : Math.ceil(ramGb / 13) * 88;
+      const elastiValkeyTotal = elastiNodeUnit * nodeCount + crossAzCost;
+
+      // 4. Redis Cloud Managed (Enterprise / Pro)
+      const redisCloudBase = ramGb <= 1 ? 15 : ramGb <= 5 ? 65 : ramGb <= 12 ? 145 : Math.ceil(ramGb / 12) * 145;
+      const redisCloudTotal = redisCloudBase * (isHa ? 1.55 : 1) + transferGb * 0.02;
+
+      const optionsList = [
+        {
+          name: 'Self-Hosted Valkey (Dedicated NVMe)',
+          clusterUsd: vpsNodeCost * nodeCount,
+          opsUsd: 0,
+          networkUsd: isHa ? transferGb * 0.005 : 0,
+          total: valkeyTotal,
+          badge: 'Flat-Rate / $0 Command Fees',
+        },
+        {
+          name: 'AWS ElastiCache for Valkey',
+          clusterUsd: elastiNodeUnit * nodeCount,
+          opsUsd: 0,
+          networkUsd: crossAzCost,
+          total: elastiValkeyTotal,
+          badge: '20–33% Below AWS Redis',
+        },
+        {
+          name: 'Redis Cloud (Managed HA)',
+          clusterUsd: redisCloudBase * (isHa ? 1.55 : 1),
+          opsUsd: 0,
+          networkUsd: transferGb * 0.02,
+          total: redisCloudTotal,
+          badge: 'Managed Active-Active',
+        },
+        {
+          name: 'Upstash Serverless Redis',
+          clusterUsd: upstashStorageCost,
+          opsUsd: upstashCmdCost,
+          networkUsd: 0,
+          total: upstashTotal,
+          badge: 'Zero Idle Cost / Edge HTTP',
+        },
+      ].sort((a, b) => a.total - b.total);
+
+      const cheapest = optionsList[0];
+      const highest = optionsList[optionsList.length - 1];
+      const annualSavings = Math.max(0, (highest.total - cheapest.total) * 12);
+
+      const report = {
+        haMode,
+        workloadPattern,
+        workload: {
+          datasetRamGb: ramGb,
+          monthlyCommandsMillion: commandsMillion,
+          avgValueSizeKb: avgValueKb,
+          replicationTransferGb: transferGb,
+        },
+        providers: optionsList.map((o) => ({
+          platform: o.name,
+          clusterOrStorageUsd: Number(o.clusterUsd.toFixed(2)),
+          commandFeesUsd: Number(o.opsUsd.toFixed(2)),
+          networkTransferUsd: Number(o.networkUsd.toFixed(2)),
+          totalMonthlyUsd: Number(o.total.toFixed(2)),
+        })),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">IN-MEMORY CACHE &amp; VALKEY FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${ramGb} GB RAM • ${commandsMillion}M Commands/mo • ${isHa ? 'Multi-AZ HA' : 'Single Node'}</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">LOWEST TCO OPTION</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">${escapeHtml(cheapest.name.split(' ')[0])} $${cheapest.total.toFixed(2)}/mo (Save $${annualSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr)</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Cache Engine / Platform</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Node / Storage</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Command Fees</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Cross-AZ Net</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${optionsList
+                  .map(
+                    (o, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(o.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(o.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${o.clusterUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${o.opsUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${o.networkUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${o.total.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Cut Rate-Limiting &amp; Cache Bills at the Edge</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Run global edge caching, Workers KV, and Durable Objects rate limiters with zero cross-AZ surcharges.</div>
+            </div>
+            <a href="/go/cloudflare-workers/" target="_blank" rel="noopener sponsored" data-affiliate-partner="Cloudflare Workers & Pages" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Deploy Free on Cloudflare →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Lowest TCO: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs ${highest.name.split(' ')[0]} ($${highest.total.toFixed(2)}/mo) • ${commandsMillion}M cmds/mo.`,
+      };
+    },
   };
 
   /* ========================================================================
@@ -7055,6 +7373,7 @@
       });
     }
 
+    let hasShownPostActionToast = false;
     function highlightPostActionUpsell(actionLabel) {
       const upsellBox = document.querySelector('.workbench-pro-upsell');
       const upsellMsg = document.querySelector('.workbench-pro-upsell-copy');
@@ -7064,6 +7383,54 @@
       }
       if (upsellMsg) {
         upsellMsg.innerHTML = `✓ ${actionLabel} — Embed this engine offline + unlock all MCP &amp; FinOps blueprints ($19 • Card or PayPal)`;
+      }
+
+      if (hasShownPostActionToast) return;
+      try {
+        if (sessionStorage.getItem('uf_action_toast_dismissed') === '1') return;
+      } catch (_) {}
+      hasShownPostActionToast = true;
+
+      const existingToast = document.getElementById('uf-post-action-toast');
+      if (existingToast) existingToast.remove();
+
+      const slug = workbench.getAttribute('data-slug') || 'starter-pack';
+      const paypalUrl =
+        'https://www.paypal.com/cgi-bin/webscr?cmd=_xclick' +
+        '&business=' + encodeURIComponent('zainmasri123@gmail.com') +
+        '&item_name=' + encodeURIComponent(`UtilForge — Starter Blueprint Pack (${slug})`) +
+        '&amount=19.00&currency_code=USD&no_shipping=1' +
+        '&return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=success');
+
+      const toast = document.createElement('div');
+      toast.id = 'uf-post-action-toast';
+      toast.style.cssText =
+        'position:fixed;bottom:4.25rem;right:1rem;z-index:999;max-width:340px;width:calc(100vw - 2rem);background:var(--bg-surface);border:1px solid rgba(16,185,129,0.55);border-radius:12px;padding:0.9rem 1rem;box-shadow:0 14px 32px rgba(15,23,42,0.22);display:flex;flex-direction:column;gap:0.5rem;';
+      toast.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <span style="font-family:var(--font-mono);font-size:0.68rem;font-weight:800;color:var(--accent-emerald);text-transform:uppercase;">✓ ${escapeHtml(actionLabel)}</span>
+          <button type="button" id="uf-toast-close" aria-label="Close" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.9rem;line-height:1;">✕</button>
+        </div>
+        <div style="font-size:0.82rem;font-weight:700;color:var(--text-primary);line-height:1.35;">
+          Run this engine offline in your stack + unlock 35+ MCP &amp; FinOps blueprints
+        </div>
+        <div style="font-size:0.74rem;color:var(--text-secondary);line-height:1.35;">
+          Instant JSON bundle download + full Git source access for $19 one-time (Card or PayPal).
+        </div>
+        <div style="display:flex;gap:0.45rem;margin-top:0.15rem;">
+          <a href="${paypalUrl}" target="_blank" rel="noopener" data-affiliate-partner="PayPal Checkout: Post-Action Toast ($19)" class="btn btn-primary" style="flex:1;text-align:center;padding:0.42rem 0.65rem;font-size:0.76rem;font-weight:700;background:var(--accent-emerald);border-color:var(--accent-emerald);">💳 Unlock Pack ($19) →</a>
+          <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-secondary" style="padding:0.42rem 0.65rem;font-size:0.74rem;">Preview</button>
+        </div>
+      `;
+      document.body.appendChild(toast);
+      const closeBtn = document.getElementById('uf-toast-close');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          toast.remove();
+          try {
+            sessionStorage.setItem('uf_action_toast_dismissed', '1');
+          } catch (_) {}
+        });
       }
     }
 
@@ -7652,7 +8019,7 @@
           <div style="font-size:0.9rem;font-weight:800;color:var(--text-primary);line-height:1.3;">${offer.title}</div>
           <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.4;">${offer.sub}</div>
           <a href="${offer.href}" target="_blank" rel="noopener sponsored" data-affiliate-partner="${offer.partner}" class="btn btn-primary" style="width:100%;text-align:center;padding:0.5rem 0.75rem;font-size:0.8rem;">${offer.cta}</a>
-          <a href="${starterPayPalUrl}" target="_blank" rel="noopener" data-affiliate-partner="PayPal Checkout: AdFallback Sidebar ($19 Starter)" class="btn btn-secondary" style="width:100%;text-align:center;padding:0.45rem 0.75rem;font-size:0.76rem;font-weight:700;border-color:rgba(16,185,129,0.45);color:var(--accent-emerald);">💳 Get 60 Engines &amp; 33+ MCP Pack ($19) →</a>
+          <a href="${starterPayPalUrl}" target="_blank" rel="noopener" data-affiliate-partner="PayPal Checkout: AdFallback Sidebar ($19 Starter)" class="btn btn-secondary" style="width:100%;text-align:center;padding:0.45rem 0.75rem;font-size:0.76rem;font-weight:700;border-color:rgba(16,185,129,0.45);color:var(--accent-emerald);">💳 Get Offline Engines &amp; 35+ MCP Pack ($19) →</a>
         `
         : `
           <div style="display:flex;flex-direction:column;gap:0.18rem;flex:1;min-width:240px;">
