@@ -7076,6 +7076,342 @@
         summary: `Lowest TCO: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs ${highest.name.split(' ')[0]} ($${highest.total.toFixed(2)}/mo) • ${commandsMillion}M cmds/mo.`,
       };
     },
+
+    authProviderCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { monthlyActiveUsers: isNaN(num) || num <= 0 ? 45000 : num };
+      }
+
+      const planTier = opts.planTier || 'b2b_enterprise';
+      const mfaSecurity = opts.mfaSecurity || 'mfa_enterprise';
+
+      const maus = Math.max(100, Number(data.monthlyActiveUsers ?? 45000));
+      const orgsCount = Math.max(0, Number(data.b2bOrganizationsCount ?? 35));
+      const ssoConns = Math.max(0, Number(data.samlSsoConnections ?? 6));
+      const smsMfaCount = Math.max(0, Number(data.smsMfaVerificationsPerMonth ?? 4000));
+
+      const isB2B = planTier === 'b2b_enterprise';
+      const isEnforcedMfa = mfaSecurity === 'mfa_enterprise';
+      const smsCarrierCost = isEnforcedMfa ? smsMfaCount * 0.015 : 0;
+
+      // 1. Supabase Auth ($25 Pro includes 100K MAU, $0.00325/MAU over 100K; SAML SSO included in Pro up to 50 MAU SAML, $0.015/SAML MAU; add-ons ~$10 custom domain)
+      const supaBase = 25;
+      const supaMauOverage = Math.max(0, maus - 100000) * 0.00325;
+      const supaAddons = (isEnforcedMfa ? 10 : 0) + (isB2B && ssoConns > 0 ? ssoConns * 15 : 0) + smsCarrierCost;
+      const supaTotal = supaBase + supaMauOverage + supaAddons;
+
+      // 2. AWS Cognito (10K MAU free; Essentials ~$0.015/MAU, Plus ~$0.020/MAU for B2B/MFA; SAML MAU ~$0.015)
+      const cognitoBillableMaus = Math.max(0, maus - 10000);
+      const cognitoRate = isB2B || isEnforcedMfa ? 0.02 : 0.015;
+      const cognitoMauCost = cognitoBillableMaus * cognitoRate;
+      const cognitoAddons = (isB2B ? ssoConns * 10 : 0) + smsCarrierCost;
+      const cognitoTotal = cognitoMauCost + cognitoAddons;
+
+      // 3. Clerk ($25 Pro incl. 10K MAU, $0.02/MAU over 10K; $1/active org over 100 orgs; Enterprise SSO ~$75/connection on Pro/Enterprise)
+      const clerkBase = 25;
+      const clerkMauOverage = Math.max(0, maus - 10000) * 0.02;
+      const clerkOrgFee = isB2B ? Math.max(0, orgsCount - 100) * 1.0 : 0;
+      const clerkSsoFee = isB2B ? ssoConns * 75 : 0;
+      const clerkMfaAddon = isEnforcedMfa ? 100 + smsCarrierCost : 0;
+      const clerkTotal = clerkBase + clerkMauOverage + clerkOrgFee + clerkSsoFee + clerkMfaAddon;
+
+      // 4. Auth0 (B2C Essential/Pro vs B2B Pro; steep MAU tiers + $150-$240 base + enterprise connection surcharge)
+      const auth0Base = isB2B ? 150 : 35;
+      const auth0FreeMaus = isB2B ? 500 : 1000;
+      const auth0Rate = isB2B ? 0.035 : 0.024;
+      const auth0MauOverage = Math.max(0, maus - auth0FreeMaus) * auth0Rate;
+      const auth0SsoAddon = isB2B ? Math.max(0, ssoConns - 3) * 90 : 0;
+      const auth0MfaAddon = isEnforcedMfa ? 120 + smsCarrierCost : 0;
+      const auth0Total = auth0Base + auth0MauOverage + auth0SsoAddon + auth0MfaAddon;
+
+      const providers = [
+        {
+          name: 'Supabase Auth (Pro + Postgres RLS)',
+          baseAndMauUsd: supaBase + supaMauOverage,
+          ssoAndOrgUsd: isB2B && ssoConns > 0 ? ssoConns * 15 : 0,
+          mfaAndSmsUsd: (isEnforcedMfa ? 10 : 0) + smsCarrierCost,
+          total: supaTotal,
+          badge: '100K MAU Included',
+        },
+        {
+          name: 'AWS Cognito (Essentials / Plus)',
+          baseAndMauUsd: cognitoMauCost,
+          ssoAndOrgUsd: isB2B ? ssoConns * 10 : 0,
+          mfaAndSmsUsd: smsCarrierCost,
+          total: cognitoTotal,
+          badge: '10K Free / DIY UI',
+        },
+        {
+          name: 'Clerk (Pro + B2B Organizations)',
+          baseAndMauUsd: clerkBase + clerkMauOverage,
+          ssoAndOrgUsd: clerkOrgFee + clerkSsoFee,
+          mfaAndSmsUsd: clerkMfaAddon,
+          total: clerkTotal,
+          badge: 'Prebuilt UI Components',
+        },
+        {
+          name: 'Auth0 (Okta Customer Identity)',
+          baseAndMauUsd: auth0Base + auth0MauOverage,
+          ssoAndOrgUsd: auth0SsoAddon,
+          mfaAndSmsUsd: auth0MfaAddon,
+          total: auth0Total,
+          badge: 'Enterprise Legacy',
+        },
+      ].sort((a, b) => a.total - b.total);
+
+      const cheapest = providers[0];
+      const highest = providers[providers.length - 1];
+      const annualSavings = Math.max(0, (highest.total - cheapest.total) * 12);
+
+      const report = {
+        planTier,
+        mfaSecurity,
+        workload: {
+          monthlyActiveUsers: maus,
+          b2bOrganizationsCount: orgsCount,
+          samlSsoConnections: ssoConns,
+          smsMfaVerificationsPerMonth: smsMfaCount,
+        },
+        providers: providers.map((p) => ({
+          provider: p.name,
+          baseAndMauUsd: Number(p.baseAndMauUsd.toFixed(2)),
+          b2bOrgAndSsoUsd: Number(p.ssoAndOrgUsd.toFixed(2)),
+          mfaAndSmsUsd: Number(p.mfaAndSmsUsd.toFixed(2)),
+          totalMonthlyUsd: Number(p.total.toFixed(2)),
+          annualTotalUsd: Number((p.total * 12).toFixed(2)),
+        })),
+        annualSavingsVsHighestUsd: Number(annualSavings.toFixed(2)),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">SAAS AUTH &amp; B2B SSO FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${maus.toLocaleString()} MAUs • ${isB2B ? `${orgsCount} B2B Orgs • ${ssoConns} SAML SSO` : 'B2C Consumer Auth'}</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">LOWEST ANNUAL AUTH TCO</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">${escapeHtml(cheapest.name.split(' ')[0])} $${cheapest.total.toFixed(0)}/mo (Save $${annualSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr)</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Auth Provider</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Base + MAU</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">B2B / SAML</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">MFA / SMS</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${providers
+                  .map(
+                    (p, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(p.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(p.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.baseAndMauUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.ssoAndOrgUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.mfaAndSmsUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${p.total.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Avoid Per-MAU Pricing Cliffs with 100,000 Included MAUs</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Bundle Managed PostgreSQL, Row-Level Security, and 100K MAU Auth on Supabase Pro for $25/mo flat.</div>
+            </div>
+            <a href="/go/supabase-postgres/" target="_blank" rel="noopener sponsored" data-affiliate-partner="Supabase Managed Postgres" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Launch Supabase Auth →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Lowest TCO: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs ${highest.name.split(' ')[0]} ($${highest.total.toFixed(2)}/mo) at ${maus.toLocaleString()} MAUs.`,
+      };
+    },
+
+    clickhouseSearchCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { dailyRawIngestGb: isNaN(num) || num <= 0 ? 150 : num };
+      }
+
+      const workloadType = opts.workloadType || 'observability_logs';
+      const replicationMode = opts.replicationMode || 'ha_2x';
+
+      const dailyRawGb = Math.max(1, Number(data.dailyRawIngestGb ?? 150));
+      const retentionDays = Math.max(1, Math.min(365, Number(data.retentionDays ?? 30)));
+      const dashboards = Math.max(1, Number(data.concurrentDashboards ?? 25));
+      const queryScanTbDay = Math.max(0.05, Number(data.queryScanTbPerDay ?? 2.5));
+
+      const replicas = replicationMode === 'ha_2x' ? 2 : 1;
+      const totalRawGb = dailyRawGb * retentionDays;
+
+      // Columnar ZSTD compression (~10:1 logs, ~7:1 analytics) vs Elastic/OpenSearch inverted index (~1.35x expansion)
+      const chCompressionRatio = workloadType === 'observability_logs' ? 0.1 : 0.14;
+      const chStoredGb = totalRawGb * chCompressionRatio * replicas;
+      const esStoredGb = totalRawGb * 1.35 * replicas;
+
+      // 1. Self-Hosted ClickHouse on Dedicated NVMe (DigitalOcean / Hetzner)
+      const chComputeNodes = Math.max(1, Math.ceil((dailyRawGb / 250 + dashboards / 40 + queryScanTbDay / 6) * replicas));
+      const chSelfComputeUsd = chComputeNodes * 48;
+      const chSelfDiskUsd = Math.max(0, chStoredGb - chComputeNodes * 160) * 0.1;
+      const chSelfTotal = chSelfComputeUsd + chSelfDiskUsd;
+
+      // 2. ClickHouse Cloud (Scale Tier: ~$0.035/GB compressed S3+cache + compute units based on ingest & query scan)
+      const chCloudStorageUsd = chStoredGb * 0.035;
+      const chCloudComputeUsd = (65 + dailyRawGb * 0.55 + queryScanTbDay * 28 + dashboards * 1.8) * (replicas === 2 ? 1.45 : 1);
+      const chCloudTotal = chCloudStorageUsd + chCloudComputeUsd;
+
+      // 3. AWS OpenSearch Service (Hot EBS gp3 $0.10/GB + m6g/r6g nodes ~$140/node + snapshot S3)
+      const osHotGb = Math.min(esStoredGb, totalRawGb * 0.35 * replicas); // 7-day hot + UltraWarm remainder
+      const osWarmGb = Math.max(0, esStoredGb - osHotGb);
+      const osNodes = Math.max(2, Math.ceil((dailyRawGb / 70 + dashboards / 18) * (replicas === 2 ? 1.3 : 1)));
+      const osComputeUsd = osNodes * 142;
+      const osStorageUsd = osHotGb * 0.1 + osWarmGb * 0.024;
+      const osTotal = osComputeUsd + osStorageUsd;
+
+      // 4. Elastic Cloud (Elasticsearch Managed Hot-Warm)
+      const ecComputeUsd = Math.max(2, Math.ceil(dailyRawGb / 60 + dashboards / 15)) * 165 * (replicas === 2 ? 1.35 : 1);
+      const ecStorageUsd = esStoredGb * 0.12;
+      const ecTotal = ecComputeUsd + ecStorageUsd;
+
+      const optionsList = [
+        {
+          name: 'Self-Hosted ClickHouse (Dedicated NVMe)',
+          computeUsd: chSelfComputeUsd,
+          storageUsd: chSelfDiskUsd,
+          storedGb: chStoredGb,
+          total: chSelfTotal,
+          badge: '10:1 ZSTD Compression',
+        },
+        {
+          name: 'ClickHouse Cloud (Managed Serverless)',
+          computeUsd: chCloudComputeUsd,
+          storageUsd: chCloudStorageUsd,
+          storedGb: chStoredGb,
+          total: chCloudTotal,
+          badge: 'Zero-Ops S3 Tiering',
+        },
+        {
+          name: 'AWS OpenSearch Service (Hot + UltraWarm)',
+          computeUsd: osComputeUsd,
+          storageUsd: osStorageUsd,
+          storedGb: esStoredGb,
+          total: osTotal,
+          badge: 'Inverted Index EBS',
+        },
+        {
+          name: 'Elastic Cloud (Elasticsearch Managed)',
+          computeUsd: ecComputeUsd,
+          storageUsd: ecStorageUsd,
+          storedGb: esStoredGb,
+          total: ecTotal,
+          badge: 'Full-Text Lucene Tier',
+        },
+      ].sort((a, b) => a.total - b.total);
+
+      const cheapest = optionsList[0];
+      const highest = optionsList[optionsList.length - 1];
+      const annualSavings = Math.max(0, (highest.total - cheapest.total) * 12);
+
+      const report = {
+        workloadType,
+        replicationMode,
+        workload: {
+          dailyRawIngestGb: dailyRawGb,
+          retentionDays,
+          totalRawRetentionTb: Number((totalRawGb / 1024).toFixed(2)),
+          concurrentDashboards: dashboards,
+          queryScanTbPerDay: queryScanTbDay,
+        },
+        providers: optionsList.map((o) => ({
+          platform: o.name,
+          diskFootprintGb: Number(o.storedGb.toFixed(1)),
+          computeClusterUsd: Number(o.computeUsd.toFixed(2)),
+          storageUsd: Number(o.storageUsd.toFixed(2)),
+          totalMonthlyUsd: Number(o.total.toFixed(2)),
+        })),
+        annualSavingsVsHighestUsd: Number(annualSavings.toFixed(2)),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">LOG &amp; ANALYTICS STORAGE FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${dailyRawGb} GB/day Raw × ${retentionDays}d (${(totalRawGb / 1024).toFixed(1)} TB Raw) • ${replicas}× Replicas</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">LOWEST TCO ENGINE</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">${escapeHtml(cheapest.name.split(' ')[0])} $${cheapest.total.toFixed(0)}/mo (Save $${annualSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr)</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Analytics / Log Engine</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Disk Used</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Compute</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Storage</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${optionsList
+                  .map(
+                    (o, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(o.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(o.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">${o.storedGb >= 1024 ? `${(o.storedGb / 1024).toFixed(2)} TB` : `${o.storedGb.toFixed(0)} GB`}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${o.computeUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${o.storageUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${o.total.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Run ClickHouse on Dedicated NVMe Nodes with 10× Compression</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Cut OpenSearch &amp; Elasticsearch log bills by 70%+ with $200 free 60-day infrastructure credit on DigitalOcean.</div>
+            </div>
+            <a href="/go/digitalocean-cloud/" target="_blank" rel="noopener sponsored" data-affiliate-partner="DigitalOcean Cloud & GPUs" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Claim $200 NVMe Credit →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Cheapest: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs ${highest.name.split(' ')[0]} ($${highest.total.toFixed(2)}/mo) • Saves $${annualSavings.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr.`,
+      };
+    },
   };
 
   /* ========================================================================

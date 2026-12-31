@@ -2220,19 +2220,19 @@
     }
   },
   {
-    "checkedAt": "2026-12-25T05:05:41.122Z",
+    "checkedAt": "2026-12-25T06:14:02.302Z",
     "date": "2026-12-25",
     "siteHealth": {
       "domain": "https://getutilforge.com",
       "homeStatus": 200,
-      "homeLatencyMs": 699,
+      "homeLatencyMs": 783,
       "notFoundStatus": 404,
       "real404Active": true,
-      "totalStaticPages": 535,
-      "utilityToolsCount": 60,
-      "comparisonCalculatorsCount": 427,
-      "marketplaceListingsCount": 33,
-      "sitemapUrlsCount": 106
+      "totalStaticPages": 558,
+      "utilityToolsCount": 62,
+      "comparisonCalculatorsCount": 446,
+      "marketplaceListingsCount": 35,
+      "sitemapUrlsCount": 110
     },
     "monetizationHealth": {
       "publisherId": "ca-pub-3462180264458803",
@@ -2249,7 +2249,7 @@
     },
     "revenueMetrics": {
       "today": {
-        "pageviews": 0,
+        "pageviews": 2,
         "botPageviews": 1,
         "toolUses": 0,
         "adImpressionsFilled": 0,
@@ -2261,7 +2261,7 @@
         "totalRevenueUsd": 0
       },
       "allTime": {
-        "pageviews": 816,
+        "pageviews": 818,
         "botPageviews": 1,
         "toolUses": 0,
         "adImpressionsFilled": 5,
@@ -2288,7 +2288,7 @@
       "topPages": [
         {
           "page": "/",
-          "pageviews": 278,
+          "pageviews": 280,
           "toolUses": 0,
           "adFilled": 4,
           "affiliateClicks": 0,
@@ -2344,6 +2344,157 @@
         },
         {
           "page": "/aws-s3-vs-cloudflare-r2-egress-calculator/",
+          "pageviews": 6,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/json-schema-generator/",
+          "pageviews": 6,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/cloud-gpu-inference-cost-calculator/",
+          "pageviews": 6,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        }
+      ]
+    }
+  },
+  {
+    "checkedAt": "2026-12-31T05:03:06.318Z",
+    "date": "2026-12-31",
+    "siteHealth": {
+      "domain": "https://getutilforge.com",
+      "homeStatus": 200,
+      "homeLatencyMs": 634,
+      "notFoundStatus": 404,
+      "real404Active": true,
+      "totalStaticPages": 558,
+      "utilityToolsCount": 62,
+      "comparisonCalculatorsCount": 446,
+      "marketplaceListingsCount": 35,
+      "sitemapUrlsCount": 110
+    },
+    "monetizationHealth": {
+      "publisherId": "ca-pub-3462180264458803",
+      "adsTxtValid": true,
+      "allThreeSlotsVerifiedOnDom": true,
+      "slots": {
+        "topLeaderboard": "6685420663",
+        "inContentNative": "1032357475",
+        "stickySidebar": "5261667519"
+      },
+      "googleAdsenseServingStatus": "READY_NO_CREATIVE_FILL (HTTP 200 Blank — AdSense tags & ads.txt verified; 0 live auction fills yet)",
+      "adsenseReportingApiStatus": "NOT_AUTHENTICATED (Set ADSENSE_ACCESS_TOKEN or ADSENSE_REFRESH_TOKEN to pull official AdSense API earnings)",
+      "telemetryKvActive": true
+    },
+    "revenueMetrics": {
+      "today": {
+        "pageviews": 0,
+        "botPageviews": 1,
+        "toolUses": 0,
+        "adImpressionsFilled": 0,
+        "adsenseClicks": 0,
+        "affiliateClicks": 0,
+        "paypalClicks": 0,
+        "estAdsenseRevenueUsd": 0,
+        "estAffiliateRevenueUsd": 0,
+        "totalRevenueUsd": 0
+      },
+      "allTime": {
+        "pageviews": 837,
+        "botPageviews": 24,
+        "toolUses": 0,
+        "adImpressionsFilled": 6,
+        "adsenseClicks": 0,
+        "affiliateClicks": 35,
+        "paypalClicks": 1,
+        "orderLeadsCount": 0,
+        "estAdsenseRevenueUsd": 0,
+        "estAffiliateRevenueUsd": 0,
+        "totalRevenueUsd": 0,
+        "byPartner": {
+          "OpenAI GPT-4o Mini": 1,
+          "Supabase Managed Postgres": 4,
+          "Cloudflare Workers & Pages": 2,
+          "Railway Instant App & DB Cloud": 3,
+          "Mercury Startup Banking": 3,
+          "Lemon Squeezy Merchant of Record": 3,
+          "Neon Serverless Postgres": 9,
+          "OpenRouter Unified LLM API": 4,
+          "DigitalOcean Cloud & Droplets": 2,
+          "Gusto S-Corp & Contractor Payroll": 3,
+          "PayPal Checkout: Starter Pack ($19)": 1
+        }
+      },
+      "topPages": [
+        {
+          "page": "/",
+          "pageviews": 294,
+          "toolUses": 0,
+          "adFilled": 5,
+          "affiliateClicks": 1,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/marketplace/",
+          "pageviews": 87,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/image-compressor/",
+          "pageviews": 13,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/vercel-vs-cloudflare-pricing-calculator/",
+          "pageviews": 10,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/aws-s3-vs-cloudflare-r2-egress-calculator/",
+          "pageviews": 7,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/regex-tester/",
+          "pageviews": 6,
+          "toolUses": 0,
+          "adFilled": 0,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/json-to-csv/",
+          "pageviews": 6,
+          "toolUses": 0,
+          "adFilled": 1,
+          "affiliateClicks": 0,
+          "verifiedAdsenseRevenueUsd": 0
+        },
+        {
+          "page": "/url-parser-builder/",
           "pageviews": 6,
           "toolUses": 0,
           "adFilled": 0,

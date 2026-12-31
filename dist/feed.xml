@@ -4,7 +4,7 @@
     <title>UtilForge — Developer Utilities, Cloud Cost Calculators &amp; MCP Marketplace</title>
     <link>https://getutilforge.com/</link>
     <description>Zero-Server Client-Side Data &amp; File Utilities</description>
-    <lastBuildDate>Fri, 25 Dec 2026 06:13:04 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 05:42:39 GMT</lastBuildDate>
     <item>
       <title>JSON ↔ CSV Converter &amp; Nested Flattener</title>
       <link>https://getutilforge.com/json-to-csv/</link>
@@ -378,6 +378,18 @@
       <description>Free Redis and Valkey cloud pricing calculator. Compare AWS ElastiCache, Upstash Serverless Redis, Redis Cloud, and self-hosted Valkey TCO with Multi-AZ and command volume modeling locally.</description>
     </item>
     <item>
+      <title>Auth0 vs. Clerk vs. AWS Cognito vs. Supabase Auth MAU Pricing Calculator</title>
+      <link>https://getutilforge.com/auth0-vs-clerk-vs-cognito-supabase-auth-cost-calculator/</link>
+      <guid>https://getutilforge.com/auth0-vs-clerk-vs-cognito-supabase-auth-cost-calculator/</guid>
+      <description>Free Auth0 vs Clerk vs AWS Cognito vs Supabase Auth pricing calculator. Estimate monthly and annual authentication costs for B2C MAUs, B2B organizations, SAML SSO, and MFA locally.</description>
+    </item>
+    <item>
+      <title>ClickHouse Cloud vs. Elasticsearch vs. AWS OpenSearch Log &amp; Analytics Cost Calculator</title>
+      <link>https://getutilforge.com/clickhouse-vs-elasticsearch-opensearch-cost-calculator/</link>
+      <guid>https://getutilforge.com/clickhouse-vs-elasticsearch-opensearch-cost-calculator/</guid>
+      <description>Free ClickHouse vs Elasticsearch vs AWS OpenSearch pricing calculator. Estimate compressed disk footprint, hot NVMe nodes, and monthly observability TCO locally.</description>
+    </item>
+    <item>
       <title>ShipStack Pro — Next.js 15 + Stripe + Supabase AI SaaS Boilerplate ($199 Lifetime)</title>
       <link>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</link>
       <guid>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</guid>
@@ -586,6 +598,18 @@
       <link>https://getutilforge.com/marketplace/valkey-edge-rate-limiter-mcp/</link>
       <guid>https://getutilforge.com/marketplace/valkey-edge-rate-limiter-mcp/</guid>
       <description>Production TypeScript middleware + MCP inspector supporting both self-hosted Valkey and Upstash Serverless Redis with atomic Lua scripts and per-tenant token bucket quotas.</description>
+    </item>
+    <item>
+      <title>AuthShield B2B Kit — Multi-Tenant RBAC, SAML SSO &amp; Supabase RLS Auth Starter ($49 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/b2b-saml-sso-rbac-auth-kit/</link>
+      <guid>https://getutilforge.com/marketplace/b2b-saml-sso-rbac-auth-kit/</guid>
+      <description>Production PostgreSQL Row-Level Security policies, organization switcher, role-based permissions, and SAML 2.0 / OIDC SSO onboarding built on Supabase Auth (100K MAUs included).</description>
+    </item>
+    <item>
+      <title>ClickHouse Log Compactor MCP — Elasticsearch-to-ClickHouse Schema &amp; Query Migrator ($49 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/clickhouse-vs-opensearch-log-compactor-mcp/</link>
+      <guid>https://getutilforge.com/marketplace/clickhouse-vs-opensearch-log-compactor-mcp/</guid>
+      <description>Model Context Protocol server + Terraform deployment kit that inspects Elasticsearch index mappings, generates ZSTD-compressed ClickHouse MergeTree DDL, and translates Kibana queries.</description>
     </item>
   </channel>
 </rss>

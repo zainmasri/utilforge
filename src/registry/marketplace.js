@@ -1442,4 +1442,87 @@ export const MARKETPLACE_ITEMS = [
       2
     ),
   },
+  {
+    id: 'b2b-saml-sso-rbac-auth-kit',
+    slug: 'b2b-saml-sso-rbac-auth-kit',
+    name: 'AuthShield B2B Kit — Multi-Tenant RBAC, SAML SSO & Supabase RLS Auth Starter',
+    shortName: 'B2B SAML SSO & RBAC Kit',
+    category: 'SaaS Boilerplates',
+    stack: 'TypeScript • Supabase Auth • Postgres RLS • SAML 2.0',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'AUTH FINOPS • Avoid Per-MAU Cliffs',
+    rating: 4.9,
+    reviewsCount: 51,
+    hoursSaved: 56,
+    primaryKeyword: 'supabase auth b2b multi tenant rbac saml sso boilerplate',
+    headline: 'Ship B2B Multi-Tenant RBAC, Team Invites & SAML SSO Without $2,000/mo Auth0/Clerk Bills',
+    subtitle:
+      'Production PostgreSQL Row-Level Security policies, organization switcher, role-based permissions, and SAML 2.0 / OIDC SSO onboarding built on Supabase Auth (100K MAUs included).',
+    checkoutBaseUrl: '/go/supabase-postgres/',
+    features: [
+      'PostgreSQL Row-Level Security (RLS) multi-tenant isolation migrations & unit tests',
+      'Organization workspace switcher, magic invite links, and Owner/Admin/Member RBAC',
+      'Step-by-step Okta / Azure Entra / Google Workspace SAML 2.0 SSO provisioning guide',
+    ],
+    previewType: 'boilerplate',
+    previewSnippet: JSON.stringify(
+      {
+        authProvider: 'supabase-auth-pro',
+        includedMaus: 100000,
+        rlsIsolation: 'tenant_id = auth.jwt() ->> "org_id"',
+        ssoProtocols: ['SAML 2.0', 'OIDC', 'Passkeys (WebAuthn)'],
+      },
+      null,
+      2
+    ),
+  },
+  {
+    id: 'clickhouse-vs-opensearch-log-compactor-mcp',
+    slug: 'clickhouse-vs-opensearch-log-compactor-mcp',
+    name: 'ClickHouse Log Compactor MCP — Elasticsearch-to-ClickHouse Schema & Query Migrator',
+    shortName: 'ClickHouse Log Compactor MCP',
+    category: 'MCP Servers & Agent Skills',
+    stack: 'TypeScript • ClickHouse • OpenTelemetry • MCP',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'LOG FINOPS • 10:1 Disk Compression',
+    rating: 4.9,
+    reviewsCount: 44,
+    hoursSaved: 46,
+    primaryKeyword: 'elasticsearch to clickhouse migration mcp server log compression',
+    headline: 'Migrate Expensive Elasticsearch & OpenSearch Clusters to 10× Compressed ClickHouse',
+    subtitle:
+      'Model Context Protocol server + Terraform deployment kit that inspects Elasticsearch index mappings, generates ZSTD-compressed ClickHouse MergeTree DDL, and translates Kibana queries.',
+    checkoutBaseUrl: '/go/digitalocean-cloud/',
+    features: [
+      'Auto-converts Elasticsearch JSON index templates to ClickHouse LowCardinality + ZSTD(3) DDL',
+      'Includes OpenTelemetry Collector Vector/FluentBit dual-write cutover pipeline',
+      'MCP agent tool to benchmark query scan latency and disk compression ratios before cutover',
+    ],
+    previewType: 'mcp',
+    previewSnippet: JSON.stringify(
+      {
+        mcpServers: {
+          'clickhouse-log-migrator': {
+            command: 'npx',
+            args: ['-y', '@utilforge/mcp-clickhouse-migrator'],
+            env: {
+              ELASTIC_URL: 'https://readonly@es-prod.internal:9200',
+              CLICKHOUSE_URL: 'https://clickhouse.internal:8443',
+              CODEC_DEFAULT: 'ZSTD(3)',
+            },
+          },
+        },
+      },
+      null,
+      2
+    ),
+  },
 ];

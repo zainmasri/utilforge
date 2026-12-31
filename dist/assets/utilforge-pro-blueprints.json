@@ -1,9 +1,9 @@
 {
   "bundleName": "UtilForge Pro MCP, SaaS Boilerplate & FinOps Blueprint Pack",
-  "generatedAt": "2026-12-25T06:13:04.434Z",
-  "toolsCount": 62,
-  "compareCount": 446,
-  "marketplaceCount": 35,
+  "generatedAt": "2026-12-31T05:42:39.372Z",
+  "toolsCount": 64,
+  "compareCount": 499,
+  "marketplaceCount": 37,
   "repositoryUrl": "https://github.com/zainmasri/utilforge",
   "supportEmail": "zainmasri123@gmail.com",
   "items": [
@@ -439,6 +439,30 @@
         "Includes MCP server tool to inspect hot keys, cache hit ratios, and memory fragmentation"
       ],
       "blueprint": "{\n  \"mcpServers\": {\n    \"valkey-cache-inspector\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-valkey-finops\"\n      ],\n      \"env\": {\n        \"REDIS_URL\": \"rediss://readonly@valkey.internal:6379\",\n        \"TRACK_HOT_PREFIXES\": \"ratelimit:,llmcache:\"\n      }\n    }\n  }\n}"
+    },
+    {
+      "slug": "b2b-saml-sso-rbac-auth-kit",
+      "name": "AuthShield B2B Kit — Multi-Tenant RBAC, SAML SSO & Supabase RLS Auth Starter",
+      "category": "SaaS Boilerplates",
+      "stack": "TypeScript • Supabase Auth • Postgres RLS • SAML 2.0",
+      "features": [
+        "PostgreSQL Row-Level Security (RLS) multi-tenant isolation migrations & unit tests",
+        "Organization workspace switcher, magic invite links, and Owner/Admin/Member RBAC",
+        "Step-by-step Okta / Azure Entra / Google Workspace SAML 2.0 SSO provisioning guide"
+      ],
+      "blueprint": "{\n  \"authProvider\": \"supabase-auth-pro\",\n  \"includedMaus\": 100000,\n  \"rlsIsolation\": \"tenant_id = auth.jwt() ->> \\\"org_id\\\"\",\n  \"ssoProtocols\": [\n    \"SAML 2.0\",\n    \"OIDC\",\n    \"Passkeys (WebAuthn)\"\n  ]\n}"
+    },
+    {
+      "slug": "clickhouse-vs-opensearch-log-compactor-mcp",
+      "name": "ClickHouse Log Compactor MCP — Elasticsearch-to-ClickHouse Schema & Query Migrator",
+      "category": "MCP Servers & Agent Skills",
+      "stack": "TypeScript • ClickHouse • OpenTelemetry • MCP",
+      "features": [
+        "Auto-converts Elasticsearch JSON index templates to ClickHouse LowCardinality + ZSTD(3) DDL",
+        "Includes OpenTelemetry Collector Vector/FluentBit dual-write cutover pipeline",
+        "MCP agent tool to benchmark query scan latency and disk compression ratios before cutover"
+      ],
+      "blueprint": "{\n  \"mcpServers\": {\n    \"clickhouse-log-migrator\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-clickhouse-migrator\"\n      ],\n      \"env\": {\n        \"ELASTIC_URL\": \"https://readonly@es-prod.internal:9200\",\n        \"CLICKHOUSE_URL\": \"https://clickhouse.internal:8443\",\n        \"CODEC_DEFAULT\": \"ZSTD(3)\"\n      }\n    }\n  }\n}"
     }
   ]
 }

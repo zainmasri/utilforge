@@ -1,6 +1,6 @@
 {
-  "version": "1.6.0",
-  "lastUpdated": "2026-12-25",
+  "version": "1.7.0",
+  "lastUpdated": "2026-12-31",
   "upcomingHighRpmTools": [
     {
       "id": "stripe-paypal-fee-calculator",
@@ -289,6 +289,30 @@
       "estRpmUsd": "$56 – $106",
       "status": "deployed",
       "deployedDate": "2026-12-25"
+    },
+    {
+      "id": "auth0-vs-clerk-vs-cognito-supabase-auth-cost-calculator",
+      "slug": "auth0-vs-clerk-vs-cognito-supabase-auth-cost-calculator",
+      "name": "Auth0 vs. Clerk vs. AWS Cognito vs. Supabase Auth MAU Pricing Calculator",
+      "shortName": "Auth0 vs Clerk vs Supabase Calc",
+      "category": "Security & Auth",
+      "engine": "authProviderCostEngine",
+      "estMonthlySearches": "110,000",
+      "estRpmUsd": "$58 – $112",
+      "status": "deployed",
+      "deployedDate": "2026-12-31"
+    },
+    {
+      "id": "clickhouse-vs-elasticsearch-opensearch-cost-calculator",
+      "slug": "clickhouse-vs-elasticsearch-opensearch-cost-calculator",
+      "name": "ClickHouse Cloud vs. Elasticsearch vs. AWS OpenSearch Log & Analytics Cost Calculator",
+      "shortName": "ClickHouse vs OpenSearch Calc",
+      "category": "Data & Analytics",
+      "engine": "clickhouseSearchCostEngine",
+      "estMonthlySearches": "88,000",
+      "estRpmUsd": "$64 – $118",
+      "status": "deployed",
+      "deployedDate": "2026-12-31"
     }
   ]
 }

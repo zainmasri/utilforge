@@ -137,17 +137,24 @@ function renderContextualWorkbenchPartnerBar(tool) {
     </div>`;
 }
 
-function renderAffiliateRailCard() {
+function renderAffiliateRailCard(category = '') {
   const partners = SITE_CONFIG.monetization.affiliatePartners || [];
   if (partners.length === 0) return '';
+  const prioritized = category
+    ? [
+        ...partners.filter((p) => Array.isArray(p.categories) && p.categories.includes(category)),
+        ...partners.filter((p) => !Array.isArray(p.categories) || !p.categories.includes(category)),
+      ]
+    : partners;
+  const visiblePartners = prioritized.slice(0, 4);
   return `
     <div class="rail-card" style="border-color:var(--accent-primary);background:var(--bg-elevated);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
         <h3 style="margin:0;">Recommended Cloud &amp; Dev Stack</h3>
-        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">Partner</span>
+        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">Top Perks</span>
       </div>
       <div class="related-tools-list">
-        ${partners
+        ${visiblePartners
           .map(
             (p) => `
           <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener sponsored" data-affiliate-partner="${escapeHtml(p.name)}" class="related-tool-link" style="display:flex;flex-direction:column;align-items:flex-start;gap:0.2rem;padding:0.55rem 0.65rem;">
@@ -682,25 +689,25 @@ function buildToolPageHtml(tool) {
           SITE_CONFIG.monetization.adsenseSlots.stickySidebar
         )}
 
-        ${renderAffiliateRailCard()}
-
-        <div class="rail-card" style="border-color:rgba(16,185,129,0.35);background:var(--bg-elevated);">
+        <div class="rail-card" style="border-color:rgba(16,185,129,0.45);background:linear-gradient(180deg, rgba(16,185,129,0.08) 0%, var(--bg-elevated) 100%);">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;">
             <span class="tool-rpm-tag" style="font-size:0.65rem;background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">STANDALONE SOURCE</span>
             <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:800;color:var(--accent-emerald);">$19 Starter</span>
           </div>
           <h3 style="font-size:0.88rem;margin:0 0 0.35rem 0;">Get the ${escapeHtml(tool.shortName)} Source Code</h3>
           <p style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:0.75rem;line-height:1.4;">
-            Deploy this engine offline or embed directly into your stack. Includes standalone TypeScript source, CLI runner, and 100% commercial license.
+            Deploy this engine offline or embed in your stack. Includes all ${TOOLS.length} TS engines, ${MARKETPLACE_ITEMS.length} MCP/n8n configs, and commercial license.
           </p>
           <a href="${escapeHtml(buildDirectPayPalUrl(`${tool.shortName} Starter Pack ($19)`, 19))}"
              target="_blank" rel="noopener"
              data-affiliate-partner="PayPal Checkout: ${escapeHtml(tool.shortName)} ($19 Starter)"
              class="btn btn-primary"
-             style="display:block;text-align:center;width:100%;padding:0.48rem 0.75rem;font-size:0.8rem;font-weight:700;">
+             style="display:block;text-align:center;width:100%;padding:0.48rem 0.75rem;font-size:0.8rem;font-weight:700;background:var(--accent-emerald);border-color:var(--accent-emerald);">
             💳 Buy Starter Blueprint Pack ($19) →
           </a>
         </div>
+
+        ${renderAffiliateRailCard(tool.category)}
 
         <div class="rail-card">
           <h3>Related Developer Utilities (${relatedTools.length})</h3>
@@ -1069,25 +1076,25 @@ function buildComparisonPairHtml(pair) {
           SITE_CONFIG.monetization.adsenseSlots.stickySidebar
         )}
 
-        ${renderAffiliateRailCard()}
-
-        <div class="rail-card" style="border-color:rgba(16,185,129,0.35);background:var(--bg-elevated);">
+        <div class="rail-card" style="border-color:rgba(16,185,129,0.45);background:linear-gradient(180deg, rgba(16,185,129,0.08) 0%, var(--bg-elevated) 100%);">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;">
             <span class="tool-rpm-tag" style="font-size:0.65rem;background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">PRO FINOPS PACK</span>
             <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:800;color:var(--accent-emerald);">$19 Starter</span>
           </div>
           <h3 style="font-size:0.88rem;margin:0 0 0.35rem 0;">Cost Metering &amp; Architecture Blueprints</h3>
           <p style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:0.75rem;line-height:1.4;">
-            Download ready-to-deploy multi-provider API cost metering, Terraform budget alarms, and SaaS optimization templates.
+            Download ready-to-deploy multi-provider API cost metering, Terraform budget alarms, and all ${TOOLS.length} offline engines.
           </p>
           <a href="${escapeHtml(buildDirectPayPalUrl(`${pair.itemA.name} vs ${pair.itemB.name} FinOps Pack ($19)`, 19))}"
              target="_blank" rel="noopener"
              data-affiliate-partner="PayPal Checkout: ${escapeHtml(pair.slug)} ($19 Starter)"
              class="btn btn-primary"
-             style="display:block;text-align:center;width:100%;padding:0.48rem 0.75rem;font-size:0.8rem;font-weight:700;">
+             style="display:block;text-align:center;width:100%;padding:0.48rem 0.75rem;font-size:0.8rem;font-weight:700;background:var(--accent-emerald);border-color:var(--accent-emerald);">
             💳 Buy FinOps Blueprint Pack ($19) →
           </a>
         </div>
+
+        ${renderAffiliateRailCard(pair.category)}
 
         <div class="rail-card">
           <h3>Related Comparisons (${siblingPairs.length})</h3>
@@ -1177,6 +1184,32 @@ function buildCompareHubPageHtml() {
       '$28 – $55',
       SITE_CONFIG.monetization.adsenseSlots.topLeaderboard
     )}
+
+    <section class="seo-section" style="margin-top:0;margin-bottom:1.5rem;background:linear-gradient(180deg, rgba(16,185,129,0.09) 0%, var(--bg-elevated) 100%);border:1px solid rgba(16,185,129,0.38);border-radius:12px;padding:1.25rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <span class="trust-chip" style="color:var(--accent-emerald);background:var(--accent-emerald-soft);font-weight:700;border:1px solid rgba(16,185,129,0.3);">
+            ⚡ $19 FINOPS BLUEPRINT PACK • GUEST CARD OR PAYPAL
+          </span>
+          <h2 style="margin:0.35rem 0 0.2rem 0;font-size:1.15rem;">Download All ${TOOLS.length} Offline Calculators, Terraform Alarms &amp; ${MARKETPLACE_ITEMS.length} MCP Kits</h2>
+          <p style="font-size:0.84rem;color:var(--text-secondary);margin:0;">
+            Instant JSON &amp; GitHub repo access with 100% commercial rights—zero recurring subscription fees.
+          </p>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+          <a href="${escapeHtml(buildDirectPayPalUrl('Starter MCP & FinOps Config Pack ($19)', 19))}"
+             target="_blank" rel="noopener"
+             data-affiliate-partner="PayPal Checkout: Compare Hub Starter ($19)"
+             class="btn btn-primary"
+             style="padding:0.6rem 1.1rem;font-size:0.86rem;font-weight:800;background:linear-gradient(135deg, #10b981 0%, #059669 100%);border-color:#059669;">
+            💳 Buy Starter Pack ($19) →
+          </a>
+          <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-secondary" style="padding:0.6rem 0.9rem;font-size:0.82rem;">
+            Preview Bundle
+          </button>
+        </div>
+      </div>
+    </section>
 
     <section id="matrix-directory">
       <div class="filter-bar">
@@ -1433,25 +1466,25 @@ function buildMarketplaceItemHtml(item) {
           SITE_CONFIG.monetization.adsenseSlots.stickySidebar
         )}
 
-        ${renderAffiliateRailCard()}
-
-        <div class="rail-card" style="border-color:rgba(16,185,129,0.35);background:var(--bg-elevated);">
+        <div class="rail-card" style="border-color:rgba(16,185,129,0.45);background:linear-gradient(180deg, rgba(16,185,129,0.08) 0%, var(--bg-elevated) 100%);">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;">
             <span class="tool-rpm-tag" style="font-size:0.65rem;background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">INSTANT DOWNLOAD</span>
             <span style="font-family:var(--font-mono);font-size:0.8rem;font-weight:800;color:var(--accent-emerald);">$19 Starter</span>
           </div>
           <h3 style="font-size:0.88rem;margin:0 0 0.35rem 0;">${escapeHtml(item.shortName)} Starter Kit</h3>
           <p style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:0.75rem;line-height:1.4;">
-            Includes verified starter config templates, production workflow JSON, and commercial developer license.
+            Includes all ${MARKETPLACE_ITEMS.length} verified MCP/n8n config JSONs, ${TOOLS.length} offline TS engines, and commercial developer license.
           </p>
           <a href="${escapeHtml(buildDirectPayPalUrl(`${item.shortName} Starter Pack ($19)`, 19))}"
              target="_blank" rel="noopener"
              data-affiliate-partner="PayPal Checkout: ${escapeHtml(item.shortName)} ($19 Starter)"
              class="btn btn-primary"
-             style="display:block;text-align:center;width:100%;padding:0.48rem 0.75rem;font-size:0.8rem;font-weight:700;">
+             style="display:block;text-align:center;width:100%;padding:0.48rem 0.75rem;font-size:0.8rem;font-weight:700;background:var(--accent-emerald);border-color:var(--accent-emerald);">
             💳 Buy Starter Blueprint Pack ($19) →
           </a>
         </div>
+
+        ${renderAffiliateRailCard(item.category)}
 
         <div class="rail-card">
           <h3>More in ${escapeHtml(item.category)}</h3>
@@ -1585,6 +1618,25 @@ function buildMarketplaceHubHtml() {
       <div style="margin-top:0.75rem;font-size:0.74rem;color:var(--text-muted);font-family:var(--font-mono);">
         ✓ Guest Debit/Credit Card supported (no PayPal account needed) • Instant JSON download + GitHub repo access on return
       </div>
+      <details style="margin-top:0.75rem;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:8px;padding:0.65rem 0.85rem;">
+        <summary style="font-family:var(--font-mono);font-size:0.76rem;font-weight:700;color:var(--accent-primary);cursor:pointer;">
+          🔍 What’s Inside the $19 Starter Pack? (Inspect Exact Deliverables vs. Individual Licenses)
+        </summary>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:0.75rem;margin-top:0.75rem;font-size:0.78rem;color:var(--text-secondary);line-height:1.45;">
+          <div style="padding:0.6rem;background:var(--bg-elevated);border-radius:6px;border:1px solid var(--border-subtle);">
+            <strong style="color:var(--text-primary);display:block;margin-bottom:0.2rem;">1. utilforge-pro-blueprints.json</strong>
+            Ready-to-import configs for all ${MARKETPLACE_ITEMS.length} MCP servers, n8n workflows &amp; FinOps starter manifests.
+          </div>
+          <div style="padding:0.6rem;background:var(--bg-elevated);border-radius:6px;border:1px solid var(--border-subtle);">
+            <strong style="color:var(--text-primary);display:block;margin-bottom:0.2rem;">2. ${TOOLS.length} Offline Utility Engines</strong>
+            Zero-dependency JavaScript/TypeScript engines for air-gapped CLI, internal portals &amp; client apps.
+          </div>
+          <div style="padding:0.6rem;background:var(--bg-elevated);border-radius:6px;border:1px solid var(--border-subtle);">
+            <strong style="color:var(--text-primary);display:block;margin-bottom:0.2rem;">3. Instant Fulfillment</strong>
+            Automatic redirect to <code style="font-family:var(--font-mono);">?checkout=success</code> download page + 14-day refund guarantee.
+          </div>
+        </div>
+      </details>
     </section>
 
     <section id="marketplace-directory">

@@ -2,6 +2,18 @@
 
 All daily programmatic SEO expansions, high-CPM tool additions, affiliate redirect activations, and revenue optimizations are logged below.
 
+## 2026-12-31 — 615-Page Expansion + Auth & ClickHouse/OpenSearch FinOps Calculators + Sidebar & Marketplace Conversion Fixes
+- **Total Static Pages Compiled**: **615 HTML Pages** (`3 Hubs + 64 Client-Side Tools + 499 X-vs-Y Calculators + 37 Marketplace Listings + 9 /go/ Affiliate Routers + 5 Legal Pages`)
+- **2 New High-CPM Client-Side Utility Tools Added ($58–$118 AdSense RPM Tier)**:
+  1. `/auth0-vs-clerk-vs-cognito-supabase-auth-cost-calculator/` — Auth0 vs. Clerk vs. AWS Cognito vs. Supabase Auth MAU Pricing Calculator (`$58–$112 RPM`, 110K est. monthly searches, routes to `supabase-postgres`)
+  2. `/clickhouse-vs-elasticsearch-opensearch-cost-calculator/` — ClickHouse Cloud vs. Elasticsearch vs. AWS OpenSearch Log & Analytics Cost Calculator (`$64–$118 RPM`, 88K est. monthly searches, routes to `digitalocean-cloud`)
+- **53 New X-vs-Y Comparison Calculators + 2 New Marketplace Listings**:
+  - Added `Claude Sonnet 4`, `xAI Grok 3 Mini`, and `ClickHouse Cloud` to `src/registry/matrix.js` (`446 -> 499` comparison pages).
+  - Added `B2B SAML SSO & RBAC Kit` and `ClickHouse Log Compactor MCP` to `src/registry/marketplace.js` (`35 -> 37` marketplace listings).
+- **Conversion & Above-the-Fold Checkout Fixes**:
+  - Promoted the `$19 Starter` Blueprint Pack rail card above the partner stack in the sticky sidebar across all tools, comparisons, and marketplace pages, and focused `renderAffiliateRailCard(category)` on the top 4 category-matched partners.
+  - Added an interactive deliverables preview inside the `$19 Starter Pack` hero banner on `/marketplace/` and added a `$19 FinOps Blueprint Pack` conversion strip to `/compare/`.
+
 ## 2026-10-24 — 381-Page Expansion + Cloud GPU & Serverless Postgres Branching Calculators + DR96 Gist Backlinks
 - **Total Static Pages Compiled**: **381 HTML Pages** (`3 Hubs + 48 Client-Side Tools + 292 X-vs-Y Calculators + 26 Marketplace Listings + 9 /go/ Affiliate Routers + 3 Legal Pages`)
 - **2 New High-CPM Client-Side Utility Tools Added ($42–$92 AdSense RPM Tier)**:

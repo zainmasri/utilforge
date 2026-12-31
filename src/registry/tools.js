@@ -4131,6 +4131,160 @@ server: cloudflare`,
       },
     ],
   },
+  {
+    id: 'auth0-vs-clerk-vs-cognito-supabase-auth-cost-calculator',
+    slug: 'auth0-vs-clerk-vs-cognito-supabase-auth-cost-calculator',
+    name: 'Auth0 vs. Clerk vs. AWS Cognito vs. Supabase Auth MAU Pricing Calculator',
+    shortName: 'Auth0 vs Clerk vs Supabase Calc',
+    category: 'Security & Auth',
+    partnerSlug: 'supabase-postgres',
+    engine: 'authProviderCostEngine',
+    primaryKeyword: 'auth0 vs clerk vs cognito vs supabase auth pricing calculator',
+    secondaryKeywords: [
+      'clerk mau pricing calculator',
+      'auth0 b2b saml sso cost estimator',
+      'aws cognito vs supabase auth mau cost',
+      'saas authentication provider tco calculator',
+    ],
+    estMonthlySearches: '110,000',
+    estRpmUsd: '$58 – $112',
+    competitionLevel: 'Low',
+    headline: 'Compare SaaS Authentication & B2B SSO Bills Across Auth0, Clerk, Cognito & Supabase',
+    subtitle:
+      'Model Monthly Active Users (MAUs), B2B multi-tenant organizations, enterprise SAML/OIDC SSO connections, and SMS MFA fees across Auth0, Clerk, AWS Cognito, and Supabase Auth.',
+    metaDescription:
+      'Free Auth0 vs Clerk vs AWS Cognito vs Supabase Auth pricing calculator. Estimate monthly and annual authentication costs for B2C MAUs, B2B organizations, SAML SSO, and MFA locally.',
+    badge: 'Auth & Identity FinOps',
+    options: [
+      {
+        id: 'planTier',
+        label: 'SaaS Identity Model',
+        type: 'select',
+        value: 'b2b_enterprise',
+        choices: [
+          { value: 'b2c_standard', label: 'B2C Consumer SaaS (Social Login & Passkeys)' },
+          { value: 'b2b_enterprise', label: 'B2B Multi-Tenant SaaS (Orgs, RBAC & SAML SSO)' },
+        ],
+      },
+      {
+        id: 'mfaSecurity',
+        label: 'Security & MFA Add-Ons',
+        type: 'select',
+        value: 'mfa_enterprise',
+        choices: [
+          { value: 'basic', label: 'Standard Email + OAuth + TOTP' },
+          { value: 'mfa_enterprise', label: 'Enforced MFA + SMS OTP + Custom Domain' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        monthlyActiveUsers: 45000,
+        b2bOrganizationsCount: 35,
+        samlSsoConnections: 6,
+        smsMfaVerificationsPerMonth: 4000,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Select B2C Consumer SaaS or B2B Multi-Tenant SaaS (Organizations + SAML SSO) as your identity profile.',
+      'Choose Standard Email/OAuth/TOTP or Enforced SMS MFA + Custom Domain security requirements.',
+      'Enter Monthly Active Users (MAUs), B2B organizations, SAML/OIDC enterprise SSO connections, and monthly SMS MFA challenges.',
+      'Compare base tier fees, MAU overage cliffs, B2B SSO surcharges, and annual savings across Supabase Auth, AWS Cognito, Clerk, and Auth0.',
+    ],
+    faqs: [
+      {
+        q: 'Why do Auth0 and Clerk bills spike suddenly as a SaaS grows past 10,000–50,000 MAUs?',
+        a: 'Both Clerk ($0.02/MAU above 10K) and Auth0 (tiered B2B/B2C MAU jumps plus $150–$240+ enterprise SAML add-ons) scale linearly or by step-function with MAUs—turning free-tier apps into $1,000–$3,500/mo bills once freemium consumer users accumulate.',
+      },
+      {
+        q: 'How much does Supabase Auth include on its $25/mo Pro Plan?',
+        a: 'Supabase Pro includes 100,000 Monthly Active Users at $25/mo base with overages priced at just $0.00325 per additional MAU—roughly 6× cheaper per active user than Clerk or Auth0 for high-MAU freemium products.',
+      },
+      {
+        q: 'Is AWS Cognito always the cheapest option for B2B SAML SSO?',
+        a: 'Cognito Essentials includes 10,000 MAUs free and charges ~$0.015/MAU beyond that, making it low-cost for raw logins, though SAML federation on Cognito Plus or custom UI engineering time often narrows the gap compared to Supabase Auth.',
+      },
+    ],
+  },
+  {
+    id: 'clickhouse-vs-elasticsearch-opensearch-cost-calculator',
+    slug: 'clickhouse-vs-elasticsearch-opensearch-cost-calculator',
+    name: 'ClickHouse Cloud vs. Elasticsearch vs. AWS OpenSearch Log & Analytics Cost Calculator',
+    shortName: 'ClickHouse vs OpenSearch Calc',
+    category: 'Data & Analytics',
+    partnerSlug: 'digitalocean-cloud',
+    engine: 'clickhouseSearchCostEngine',
+    primaryKeyword: 'clickhouse vs elasticsearch vs aws opensearch cost calculator',
+    secondaryKeywords: [
+      'clickhouse vs elasticsearch storage compression calculator',
+      'aws opensearch ebs ultrawarm pricing estimator',
+      'observability log analytics clickhouse tco',
+      'self hosted clickhouse vs elastic cloud cost',
+    ],
+    estMonthlySearches: '88,000',
+    estRpmUsd: '$64 – $118',
+    competitionLevel: 'Low',
+    headline: 'Compare Log Storage & Real-Time Analytics Costs: ClickHouse vs. Elasticsearch vs. OpenSearch',
+    subtitle:
+      'Model daily raw JSON log ingest (GB/day), retention days, columnar ZSTD compression (10:1) vs. inverted-index expansion, and compute nodes across ClickHouse, AWS OpenSearch, and Elastic Cloud.',
+    metaDescription:
+      'Free ClickHouse vs Elasticsearch vs AWS OpenSearch pricing calculator. Estimate compressed disk footprint, hot NVMe nodes, and monthly observability TCO locally.',
+    badge: 'Analytics & Log Storage FinOps',
+    options: [
+      {
+        id: 'workloadType',
+        label: 'Query & Compression Profile',
+        type: 'select',
+        value: 'observability_logs',
+        choices: [
+          { value: 'observability_logs', label: 'Observability Logs & Traces (10:1 Columnar Compression)' },
+          { value: 'product_analytics', label: 'Real-Time Event & Product Analytics (High QPS)' },
+        ],
+      },
+      {
+        id: 'replicationMode',
+        label: 'Cluster Replication',
+        type: 'select',
+        value: 'ha_2x',
+        choices: [
+          { value: 'ha_2x', label: 'Production High Availability (2× Replicas)' },
+          { value: 'single_node', label: 'Single Node / Dev Staging (1× Copy)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        dailyRawIngestGb: 150,
+        retentionDays: 30,
+        concurrentDashboards: 25,
+        queryScanTbPerDay: 2.5,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Choose Observability Logs & Traces or High-QPS Product & Event Analytics.',
+      'Select Production 2× High Availability replication or Single Node staging.',
+      'Enter daily raw JSON ingest (GB/day), retention days, concurrent dashboards, and daily TB scanned.',
+      'Compare compressed disk footprint and monthly cluster + storage bills across Self-Hosted ClickHouse, ClickHouse Cloud, AWS OpenSearch, and Elastic Cloud.',
+    ],
+    faqs: [
+      {
+        q: 'Why does ClickHouse use 5×–10× less disk space than Elasticsearch or AWS OpenSearch?',
+        a: 'Elasticsearch builds verbose inverted indexes and doc-values per field, typically expanding 100 GB of raw JSON logs to 120–150 GB on EBS/NVMe. ClickHouse stores columns contiguously with ZSTD/LZ4 compression, shrinking 100 GB of raw JSON to 10–15 GB.',
+      },
+      {
+        q: 'When should teams migrate logs from OpenSearch/Elasticsearch to ClickHouse?',
+        a: 'When log and trace storage exceeds 50–100 GB/day and most queries filter by timestamp, service, tenant_id, or status aggregations rather than arbitrary full-text stemming—migration commonly cuts cloud bills by 65%–85%.',
+      },
+      {
+        q: 'How do self-hosted ClickHouse NVMe nodes compare to ClickHouse Cloud?',
+        a: 'ClickHouse Cloud offers serverless S3-backed separation of storage and compute with zero ops overhead, while running ClickHouse on dedicated NVMe Droplets or Hetzner nodes delivers flat-rate predictable bills for steady 24/7 ingestion.',
+      },
+    ],
+  },
 ];
 
 
