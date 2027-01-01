@@ -4,7 +4,7 @@
     <title>UtilForge — Developer Utilities, Cloud Cost Calculators &amp; MCP Marketplace</title>
     <link>https://getutilforge.com/</link>
     <description>Zero-Server Client-Side Data &amp; File Utilities</description>
-    <lastBuildDate>Thu, 31 Dec 2026 05:42:39 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 06:57:51 GMT</lastBuildDate>
     <item>
       <title>JSON ↔ CSV Converter &amp; Nested Flattener</title>
       <link>https://getutilforge.com/json-to-csv/</link>
@@ -390,6 +390,18 @@
       <description>Free ClickHouse vs Elasticsearch vs AWS OpenSearch pricing calculator. Estimate compressed disk footprint, hot NVMe nodes, and monthly observability TCO locally.</description>
     </item>
     <item>
+      <title>Transactional Email API Cost Calculator (Resend vs. Postmark vs. AWS SES vs. SendGrid)</title>
+      <link>https://getutilforge.com/transactional-email-cost-calculator/</link>
+      <guid>https://getutilforge.com/transactional-email-cost-calculator/</guid>
+      <description>Free transactional email pricing calculator comparing AWS SES, Resend, Postmark, and SendGrid. Estimate monthly volume tiers, dedicated IPs, and annual email infrastructure savings locally.</description>
+    </item>
+    <item>
+      <title>Durable Execution &amp; Background Job Cost Calculator (Temporal Cloud vs. Inngest vs. Trigger.dev vs. Cloudflare Workflows)</title>
+      <link>https://getutilforge.com/background-job-durable-workflow-cost-calculator/</link>
+      <guid>https://getutilforge.com/background-job-durable-workflow-cost-calculator/</guid>
+      <description>Free Temporal Cloud vs Inngest vs Trigger.dev vs Cloudflare Workflows cost calculator. Estimate step-action billing, compute seconds, and annual orchestration savings locally.</description>
+    </item>
+    <item>
       <title>ShipStack Pro — Next.js 15 + Stripe + Supabase AI SaaS Boilerplate ($199 Lifetime)</title>
       <link>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</link>
       <guid>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</guid>
@@ -610,6 +622,18 @@
       <link>https://getutilforge.com/marketplace/clickhouse-vs-opensearch-log-compactor-mcp/</link>
       <guid>https://getutilforge.com/marketplace/clickhouse-vs-opensearch-log-compactor-mcp/</guid>
       <description>Model Context Protocol server + Terraform deployment kit that inspects Elasticsearch index mappings, generates ZSTD-compressed ClickHouse MergeTree DDL, and translates Kibana queries.</description>
+    </item>
+    <item>
+      <title>MailShield Transactional Email Kit — Resend + AWS SES Failover, DKIM &amp; Bounce Router ($49 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/transactional-email-deliverability-kit/</link>
+      <guid>https://getutilforge.com/marketplace/transactional-email-deliverability-kit/</guid>
+      <description>Production TypeScript email router with multi-provider failover, SNS/Resend bounce suppression lists, DMARC alignment checks, and React Email templates.</description>
+    </item>
+    <item>
+      <title>DurableFlow MCP &amp; Worker Kit — Cloudflare Workflows + Inngest Idempotent Agent Orchestrator ($49 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/durable-workflow-orchestrator-mcp/</link>
+      <guid>https://getutilforge.com/marketplace/durable-workflow-orchestrator-mcp/</guid>
+      <description>Production Cloudflare Workflows + Inngest TypeScript starter with exponential backoff, idempotency keys, human-in-the-loop pause signals, and an MCP run inspector.</description>
     </item>
   </channel>
 </rss>

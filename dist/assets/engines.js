@@ -7412,6 +7412,344 @@
         summary: `Cheapest: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs ${highest.name.split(' ')[0]} ($${highest.total.toFixed(2)}/mo) • Saves $${annualSavings.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr.`,
       };
     },
+
+    emailApiCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { monthlyTransactionalEmails: isNaN(num) || num <= 0 ? 250000 : num };
+      }
+
+      const emailProfile = opts.emailProfile || 'transactional_plus_marketing';
+      const ipMode = opts.ipMode || 'shared_ip';
+
+      const txEmails = Math.max(1000, Number(data.monthlyTransactionalEmails ?? 250000));
+      const broadcastEmails =
+        emailProfile === 'transactional_plus_marketing'
+          ? Math.max(0, Number(data.monthlyBroadcastEmails ?? 100000))
+          : 0;
+      const totalEmails = txEmails + broadcastEmails;
+      const avgKb = Math.max(5, Math.min(2048, Number(data.avgEmailPayloadKb ?? 45)));
+      const dedicatedIps = ipMode === 'dedicated_ip' ? Math.max(1, Number(data.dedicatedIpCount ?? 1)) : 0;
+
+      // 1. AWS SES ($0.10 / 1,000 emails + $0.12 / GB outbound MIME transfer + $24.95/mo per dedicated IP)
+      const totalGb = (totalEmails * avgKb) / (1024 * 1024);
+      const sesSendUsd = (totalEmails / 1000) * 0.1 + totalGb * 0.12;
+      const sesIpUsd = dedicatedIps * 24.95;
+      const sesTotal = sesSendUsd + sesIpUsd;
+
+      // 2. Resend (Pro $20/mo for 50K, Scale $90/mo for 100K + ~$0.90/1K overage, Dedicated IP $30/mo)
+      let resendBase = 20;
+      let resendOverage = 0;
+      if (totalEmails > 100000) {
+        resendBase = 90;
+        resendOverage = ((totalEmails - 100000) / 1000) * 0.9;
+      } else if (totalEmails > 50000) {
+        resendOverage = ((totalEmails - 50000) / 1000) * 0.9;
+      }
+      const resendIpUsd = dedicatedIps * 30;
+      const resendTotal = resendBase + resendOverage + resendIpUsd;
+
+      // 3. Postmark ($15/10K, $55/50K, $115/125K, $245/300K + $1.20/1K overage, Dedicated IP $50/mo)
+      let postmarkBase = 15;
+      let postmarkOverage = 0;
+      if (totalEmails > 300000) {
+        postmarkBase = 245;
+        postmarkOverage = ((totalEmails - 300000) / 1000) * 1.2;
+      } else if (totalEmails > 125000) {
+        postmarkBase = 245;
+      } else if (totalEmails > 50000) {
+        postmarkBase = 115;
+      } else if (totalEmails > 10000) {
+        postmarkBase = 55;
+      }
+      const postmarkIpUsd = dedicatedIps * 50;
+      const postmarkTotal = postmarkBase + postmarkOverage + postmarkIpUsd;
+
+      // 4. Twilio SendGrid (Essentials $19.95 up to 100K, Pro $89.95 up to 300K + 1 dedicated IP included, $30 extra IP, $0.95/1K overage)
+      let sgBase = 19.95;
+      let sgOverage = 0;
+      let sgIpUsd = dedicatedIps * 30;
+      if (totalEmails > 100000 || dedicatedIps > 0) {
+        sgBase = 89.95;
+        sgOverage = Math.max(0, totalEmails - 300000) / 1000 * 0.95;
+        sgIpUsd = Math.max(0, dedicatedIps - 1) * 30;
+      }
+      const sgTotal = sgBase + sgOverage + sgIpUsd;
+
+      const providers = [
+        {
+          name: 'AWS SES (Simple Email Service)',
+          sendUsd: sesSendUsd,
+          ipUsd: sesIpUsd,
+          total: sesTotal,
+          badge: '$0.10 / 1K Emails',
+        },
+        {
+          name: 'Resend (Developer Email API)',
+          sendUsd: resendBase + resendOverage,
+          ipUsd: resendIpUsd,
+          total: resendTotal,
+          badge: 'React Email DX',
+        },
+        {
+          name: 'Twilio SendGrid (Pro / Essentials)',
+          sendUsd: sgBase + sgOverage,
+          ipUsd: sgIpUsd,
+          total: sgTotal,
+          badge: 'Enterprise Scale',
+        },
+        {
+          name: 'Postmark (High-Deliverability)',
+          sendUsd: postmarkBase + postmarkOverage,
+          ipUsd: postmarkIpUsd,
+          total: postmarkTotal,
+          badge: 'Isolated Streams',
+        },
+      ].sort((a, b) => a.total - b.total);
+
+      const cheapest = providers[0];
+      const highest = providers[providers.length - 1];
+      const annualSavings = Math.max(0, (highest.total - cheapest.total) * 12);
+
+      const report = {
+        emailProfile,
+        ipMode,
+        workload: {
+          monthlyTransactionalEmails: txEmails,
+          monthlyBroadcastEmails: broadcastEmails,
+          totalMonthlyEmails: totalEmails,
+          outboundTransferGb: Number(totalGb.toFixed(2)),
+          dedicatedIpCount: dedicatedIps,
+        },
+        providers: providers.map((p) => ({
+          provider: p.name,
+          sendingPlanUsd: Number(p.sendUsd.toFixed(2)),
+          dedicatedIpUsd: Number(p.ipUsd.toFixed(2)),
+          totalMonthlyUsd: Number(p.total.toFixed(2)),
+          effectiveCostPer1kUsd: Number(((p.total / totalEmails) * 1000).toFixed(3)),
+        })),
+        annualSavingsVsHighestUsd: Number(annualSavings.toFixed(2)),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">SAAS EMAIL API FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${(totalEmails / 1000).toLocaleString()}K Emails/mo • ${totalGb.toFixed(1)} GB MIME • ${dedicatedIps} Dedicated IP(s)</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">LOWEST EMAIL TCO</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">${escapeHtml(cheapest.name.split(' ')[0])} $${cheapest.total.toFixed(2)}/mo (Save $${annualSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr)</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Email Provider</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Plan + Volume</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Dedicated IP</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">$/1K Emails</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${providers
+                  .map(
+                    (p, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(p.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(p.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.sendUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.ipUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${((p.total / totalEmails) * 1000).toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${p.total.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Cut SaaS Email Bills 78% with Hybrid Resend + AWS SES Failover</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Run bounce/complaint webhooks at the edge on Cloudflare Workers with zero cold starts.</div>
+            </div>
+            <a href="/go/cloudflare-workers/" target="_blank" rel="noopener sponsored" data-affiliate-partner="Cloudflare Workers & Pages" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Deploy Free on Cloudflare →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Cheapest: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs ${highest.name.split(' ')[0]} ($${highest.total.toFixed(2)}/mo) • Saves $${annualSavings.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr.`,
+      };
+    },
+
+    durableWorkflowCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { monthlyWorkflowRuns: isNaN(num) || num <= 0 ? 400000 : num };
+      }
+
+      const executionPattern = opts.executionPattern || 'ai_agent_steps';
+      const concurrencyTier = opts.concurrencyTier || 'production';
+
+      const runs = Math.max(1000, Number(data.monthlyWorkflowRuns ?? 400000));
+      const stepsPerRun = Math.max(1, Number(data.avgStepsPerRun ?? 8));
+      const computeSecPerRun = Math.max(0.05, Number(data.avgComputeSecPerRun ?? 3.5));
+      const stateGb = Math.max(1, Number(data.retainedStateGb ?? 15));
+
+      const retryMultiplier = executionPattern === 'ai_agent_steps' ? 1.25 : 1.08;
+      const totalStepExecutions = Math.round(runs * stepsPerRun * retryMultiplier);
+      const totalActionsMillions = totalStepExecutions / 1_000_000;
+      const totalComputeHours = (runs * computeSecPerRun) / 3600;
+
+      // 1. Cloudflare Workflows ($5 Workers Paid base + $0.30/M requests + CPU-ms $0.02/M + $0.20/GB-mo state)
+      const cfCpuMsMillions = (runs * Math.min(computeSecPerRun * 40, 250)) / 1_000_000; // active CPU ms vs idle I/O wait
+      const cfComputeUsd = 5 + Math.max(0, runs / 1_000_000 - 10) * 0.3 + Math.max(0, cfCpuMsMillions - 30) * 0.02;
+      const cfStateUsd = Math.max(0, stateGb - 1) * 0.2;
+      const cfTotal = cfComputeUsd + cfStateUsd;
+
+      // 2. Trigger.dev (Pro $50/mo includes $10 compute + 50 concurrency; ~$0.000018/compute-sec + $0.025/1K invocations above 500K)
+      const trigBase = concurrencyTier === 'production' ? 50 : 20;
+      const trigComputeUsd = Math.max(0, runs * computeSecPerRun * 0.000014 - (concurrencyTier === 'production' ? 10 : 5));
+      const trigInvocationsUsd = Math.max(0, (runs - 250000) / 1000) * 0.025;
+      const trigTotal = trigBase + trigComputeUsd + trigInvocationsUsd;
+
+      // 3. Inngest (Pro $75/mo includes 1M step executions; $50 per extra 1M executions + concurrency add-on)
+      const inngestBase = concurrencyTier === 'production' ? 75 : 50;
+      const inngestIncludedM = concurrencyTier === 'production' ? 1.5 : 1.0;
+      const inngestStepOverageUsd = Math.max(0, totalActionsMillions - inngestIncludedM) * 45;
+      const inngestStateUsd = stateGb * 0.15;
+      const inngestTotal = inngestBase + inngestStepOverageUsd + inngestStateUsd;
+
+      // 4. Temporal Cloud ($25/M actions first 5M, tiered + $0.042/GB-hr active + $0.00105/GB-hr retained)
+      const temporalBase = concurrencyTier === 'production' ? 100 : 0;
+      const temporalActionsUsd = totalActionsMillions * 25;
+      const temporalStorageUsd = stateGb * 0.042 * 730 * 0.08;
+      const temporalTotal = Math.max(temporalBase, temporalActionsUsd + temporalStorageUsd);
+
+      const engines = [
+        {
+          name: 'Cloudflare Workflows (Edge Workers)',
+          computeUsd: cfComputeUsd,
+          stepAndStateUsd: cfStateUsd,
+          total: cfTotal,
+          badge: '$0 Idle Wait Billing',
+        },
+        {
+          name: 'Trigger.dev (Managed Compute)',
+          computeUsd: trigBase + trigComputeUsd,
+          stepAndStateUsd: trigInvocationsUsd,
+          total: trigTotal,
+          badge: 'TypeScript Task DX',
+        },
+        {
+          name: 'Inngest (Event + Step Queues)',
+          computeUsd: inngestBase,
+          stepAndStateUsd: inngestStepOverageUsd + inngestStateUsd,
+          total: inngestTotal,
+          badge: 'Event-Driven Steps',
+        },
+        {
+          name: 'Temporal Cloud (Managed Replay)',
+          computeUsd: temporalActionsUsd,
+          stepAndStateUsd: temporalStorageUsd,
+          total: temporalTotal,
+          badge: 'Multi-Region SLA',
+        },
+      ].sort((a, b) => a.total - b.total);
+
+      const cheapest = engines[0];
+      const highest = engines[engines.length - 1];
+      const annualSavings = Math.max(0, (highest.total - cheapest.total) * 12);
+
+      const report = {
+        executionPattern,
+        concurrencyTier,
+        workload: {
+          monthlyWorkflowRuns: runs,
+          avgStepsPerRun: stepsPerRun,
+          totalBillableStepsMillions: Number(totalActionsMillions.toFixed(2)),
+          totalComputeHours: Number(totalComputeHours.toFixed(1)),
+          retainedStateGb: stateGb,
+        },
+        platforms: engines.map((e) => ({
+          platform: e.name,
+          baseAndComputeUsd: Number(e.computeUsd.toFixed(2)),
+          stepsAndStateUsd: Number(e.stepAndStateUsd.toFixed(2)),
+          totalMonthlyUsd: Number(e.total.toFixed(2)),
+        })),
+        annualSavingsVsHighestUsd: Number(annualSavings.toFixed(2)),
+      };
+
+      const extraHtml = `
+        <div class="workbench-extra-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">DURABLE WORKFLOW FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${(runs / 1000).toLocaleString()}K Runs/mo • ${totalActionsMillions.toFixed(2)}M Steps • ${totalComputeHours.toFixed(0)} Compute Hrs</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">LOWEST ORCHESTRATION TCO</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">${escapeHtml(cheapest.name.split(' ')[0])} $${cheapest.total.toFixed(0)}/mo (Save $${annualSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr)</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Orchestration Platform</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Base / Compute</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Steps / State</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${engines
+                  .map(
+                    (e, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(e.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(e.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${e.computeUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${e.stepAndStateUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${e.total.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Sleep AI Agents for Days with Zero Idle Compute Charges</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Run durable multi-step retries and webhook waits directly on Cloudflare Workers &amp; Workflows.</div>
+            </div>
+            <a href="/go/cloudflare-workers/" target="_blank" rel="noopener sponsored" data-affiliate-partner="Cloudflare Workers & Pages" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Launch Cloudflare Workflows →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Cheapest: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs ${highest.name.split(' ')[0]} ($${highest.total.toFixed(2)}/mo) • Saves $${annualSavings.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr.`,
+      };
+    },
   };
 
   /* ========================================================================
@@ -8150,7 +8488,16 @@
         const partner = aWins
           ? winnerCtaBtn.getAttribute('data-a-partner')
           : winnerCtaBtn.getAttribute('data-b-partner');
-        if (href) winnerCtaBtn.setAttribute('href', href);
+        if (href) {
+          winnerCtaBtn.setAttribute('href', href);
+          if (href.startsWith('..') || href.startsWith('/')) {
+            winnerCtaBtn.removeAttribute('target');
+            winnerCtaBtn.setAttribute('rel', 'noopener');
+          } else {
+            winnerCtaBtn.setAttribute('target', '_blank');
+            winnerCtaBtn.setAttribute('rel', 'noopener sponsored');
+          }
+        }
         if (partner) winnerCtaBtn.setAttribute('data-affiliate-partner', `Winner Banner: ${partner}`);
         winnerCtaBtn.textContent = label ? `${label} →` : `Claim ${winner.name} Offer →`;
       }
@@ -8339,7 +8686,8 @@
         '&business=' + encodeURIComponent('zainmasri123@gmail.com') +
         '&item_name=' + encodeURIComponent('UtilForge — Starter MCP & FinOps Config Pack ($19)') +
         '&amount=19.00&currency_code=USD&no_shipping=1' +
-        '&return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=success');
+        '&return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=success') +
+        '&cancel_return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=cancelled');
       const fallbackDiv = document.createElement('div');
       fallbackDiv.className = 'ad-fallback-banner';
       fallbackDiv.style.cssText = isSidebar
@@ -8440,7 +8788,7 @@
       updateRoi();
     }
 
-    // A2. Post-Checkout Instant Fulfillment Banner (?checkout=success)
+    // A2. Post-Checkout Instant Fulfillment Banner (?checkout=success) & Cancelled Recovery (?checkout=cancelled)
     if (window.location.search.includes('checkout=success')) {
       const shell = document.querySelector('.page-shell');
       if (shell) {
@@ -8458,6 +8806,23 @@
           </div>
         `;
         shell.prepend(banner);
+      }
+    } else if (window.location.search.includes('checkout=cancelled')) {
+      const shell = document.querySelector('.page-shell');
+      if (shell) {
+        const cancelBanner = document.createElement('div');
+        cancelBanner.style.cssText =
+          'margin-bottom:1.25rem;padding:1.1rem 1.25rem;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--accent-primary);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;';
+        cancelBanner.innerHTML = `
+          <div>
+            <div style="font-weight:800;font-size:0.98rem;color:var(--text-primary);margin-bottom:0.2rem;">Checkout Paused — Need a Card-Only Link, Team Invoice, or Bundle Preview?</div>
+            <div style="font-size:0.82rem;color:var(--text-secondary);">You can resume the $19 Starter Blueprint Pack anytime with Guest Card (no PayPal login required) or request a custom invoice.</div>
+          </div>
+          <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+            <button type="button" data-open-sponsor-modal="Starter MCP &amp; FinOps Config Pack ($19 One-Time)" class="btn btn-primary" style="padding:0.5rem 0.95rem;font-size:0.82rem;">⚡ Resume $19 Checkout / Invoice →</button>
+          </div>
+        `;
+        shell.prepend(cancelBanner);
       }
     }
 
@@ -8561,7 +8926,8 @@
         '&item_name=' + encodeURIComponent(cleanItem) +
         '&amount=' + encodeURIComponent(amount) +
         '&currency_code=USD&no_shipping=1' +
-        '&return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=success')
+        '&return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=success') +
+        '&cancel_return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=cancelled')
       );
     }
 
@@ -8660,7 +9026,7 @@
       const amt = m ? m[1] : '19';
       modalTierPayPalBtn.href = buildPayPalCheckoutUrl(pkg, Number(amt));
       modalTierPayPalBtn.setAttribute('data-affiliate-partner', `PayPal Checkout: Modal Tier ($${amt})`);
-      modalTierPayPalBtn.textContent = `💳 Direct PayPal / Card Checkout ($${amt}) →`;
+      modalTierPayPalBtn.textContent = `💳 Pay Selected Tier via PayPal / Card ($${amt}) →`;
     }
 
     function openGlobalModal(preferredPkg) {

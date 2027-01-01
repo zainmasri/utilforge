@@ -1,6 +1,6 @@
 {
-  "version": "1.7.0",
-  "lastUpdated": "2026-12-31",
+  "version": "1.8.0",
+  "lastUpdated": "2027-01-01",
   "upcomingHighRpmTools": [
     {
       "id": "stripe-paypal-fee-calculator",
@@ -313,6 +313,30 @@
       "estRpmUsd": "$64 – $118",
       "status": "deployed",
       "deployedDate": "2026-12-31"
+    },
+    {
+      "id": "transactional-email-cost-calculator",
+      "slug": "transactional-email-cost-calculator",
+      "name": "Transactional Email API Cost Calculator (Resend vs. Postmark vs. AWS SES vs. SendGrid)",
+      "shortName": "Email API Cost Calculator",
+      "category": "DevOps & Cloud",
+      "engine": "emailApiCostEngine",
+      "estMonthlySearches": "96,000",
+      "estRpmUsd": "$54 – $98",
+      "status": "deployed",
+      "deployedDate": "2027-01-01"
+    },
+    {
+      "id": "background-job-durable-workflow-cost-calculator",
+      "slug": "background-job-durable-workflow-cost-calculator",
+      "name": "Durable Execution & Background Job Cost Calculator (Temporal Cloud vs. Inngest vs. Trigger.dev vs. Cloudflare Workflows)",
+      "shortName": "Temporal vs Inngest Calc",
+      "category": "DevOps & Cloud",
+      "engine": "durableWorkflowCostEngine",
+      "estMonthlySearches": "72,000",
+      "estRpmUsd": "$60 – $112",
+      "status": "deployed",
+      "deployedDate": "2027-01-01"
     }
   ]
 }

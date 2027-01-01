@@ -104,7 +104,8 @@ function buildDirectPayPalUrl(itemName, amountUsd = 19) {
     '&item_name=' + encodeURIComponent(`UtilForge — ${itemName}`) +
     '&amount=' + encodeURIComponent(amt) +
     '&currency_code=USD&no_shipping=1' +
-    '&return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=success')
+    '&return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=success') +
+    '&cancel_return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=cancelled')
   );
 }
 
@@ -318,8 +319,11 @@ function renderFooter(depth = 0) {
            class="btn btn-secondary"
            id="btn-modal-tier-paypal"
            style="display:block;text-align:center;width:100%;padding:0.55rem 0.85rem;font-size:0.82rem;font-weight:700;border-color:rgba(16,185,129,0.45);color:var(--accent-emerald);">
-          💳 Direct PayPal / Card Checkout ($19) →
+          💳 Pay Selected Tier via PayPal / Card ($19) →
         </a>
+        <div style="text-align:center;font-size:0.69rem;color:var(--text-muted);font-family:var(--font-mono);">
+          ✓ PayPal Buyer Protection • ✓ Instant JSON &amp; Repo Delivery • ✓ 14-Day Refund
+        </div>
         <div>
           <label for="global-checkout-email" style="display:block;font-size:0.76rem;font-weight:700;margin-bottom:0.25rem;">Your Work or Founder Email</label>
           <input type="email" id="global-checkout-email" class="control-input" required placeholder="founder@company.com" style="width:100%;" />
@@ -2439,7 +2443,20 @@ const LEGAL_PAGES = [
       <div class="changelog-timeline">
         <div class="changelog-release">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;flex-wrap:wrap;gap:0.5rem;">
-            <span class="release-badge" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);">v1.5 • LATEST RELEASE</span>
+            <span class="release-badge" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);">v1.8 • LATEST RELEASE</span>
+            <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">January 1, 2027</span>
+          </div>
+          <h2 style="font-size:1.15rem;margin-top:0.2rem;margin-bottom:0.6rem;color:var(--text-primary);border:none;padding:0;">${TOOLS.length} Client-Side Utilities, ${COMPARE_Pairs.length} Comparison Calculators &amp; ${MARKETPLACE_ITEMS.length} Blueprints</h2>
+          <ul style="padding-left:1.25rem;display:flex;flex-direction:column;gap:0.35rem;font-size:0.9rem;">
+            <li>Expanded FinOps suite to ${TOOLS.length} offline browser engines including Transactional Email API (Resend vs. Postmark vs. AWS SES vs. SendGrid) and Durable Execution Workflow (Temporal Cloud vs. Inngest vs. Trigger.dev vs. Cloudflare Workflows) calculators.</li>
+            <li>Added Claude Opus 4 and Temporal Cloud to the interactive X-vs-Y comparison matrix (${COMPARE_Pairs.length} total calculators) plus MailShield &amp; DurableFlow commercial kits (${MARKETPLACE_ITEMS.length} marketplace listings).</li>
+            <li>Upgraded PayPal Standard Checkout recovery, Guest Card fulfillment, and post-execution offline export flows.</li>
+          </ul>
+        </div>
+
+        <div class="changelog-release">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;flex-wrap:wrap;gap:0.5rem;">
+            <span class="release-badge">v1.5</span>
             <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">October 28, 2026</span>
           </div>
           <h2 style="font-size:1.15rem;margin-top:0.2rem;margin-bottom:0.6rem;color:var(--text-primary);border:none;padding:0;">Editorial Guides Library &amp; Zero-Server Security Audit</h2>

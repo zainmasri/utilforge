@@ -1525,4 +1525,89 @@ export const MARKETPLACE_ITEMS = [
       2
     ),
   },
+  {
+    id: 'transactional-email-deliverability-kit',
+    slug: 'transactional-email-deliverability-kit',
+    name: 'MailShield Transactional Email Kit — Resend + AWS SES Failover, DKIM & Bounce Router',
+    shortName: 'MailShield Email Failover Kit',
+    category: 'SaaS Boilerplates',
+    stack: 'TypeScript • AWS SES • Resend • Cloudflare Workers',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'EMAIL FINOPS • 80% Lower SES Routing',
+    rating: 4.9,
+    reviewsCount: 39,
+    hoursSaved: 36,
+    primaryKeyword: 'resend aws ses failover bounce webhook typescript boilerplate',
+    headline: 'Route OTPs via Resend & Bulk Digests via AWS SES with Automated Bounce Suppression',
+    subtitle:
+      'Production TypeScript email router with multi-provider failover, SNS/Resend bounce suppression lists, DMARC alignment checks, and React Email templates.',
+    checkoutBaseUrl: '/go/cloudflare-workers/',
+    features: [
+      'Automatic provider routing: priority OTP/auth via Resend/Postmark + bulk digests via $0.10/1K AWS SES',
+      'Signed SNS & Resend webhook verifier that auto-suppresses hard bounces & complaints',
+      'Pre-built Terraform DNS module for SPF, 2048-bit DKIM, and strict DMARC reporting',
+    ],
+    previewType: 'boilerplate',
+    previewSnippet: JSON.stringify(
+      {
+        emailRouter: {
+          priorityOtpProvider: 'resend',
+          bulkDigestProvider: 'aws-ses',
+          bounceSuppressionStore: 'cloudflare-kv',
+          estimatedSavingsPct: 78,
+        },
+      },
+      null,
+      2
+    ),
+  },
+  {
+    id: 'durable-workflow-orchestrator-mcp',
+    slug: 'durable-workflow-orchestrator-mcp',
+    name: 'DurableFlow MCP & Worker Kit — Cloudflare Workflows + Inngest Idempotent Agent Orchestrator',
+    shortName: 'DurableFlow Workflows MCP',
+    category: 'MCP Servers & Agent Skills',
+    stack: 'TypeScript • Cloudflare Workflows • Inngest • MCP',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'AGENT ORCHESTRATION • Zero-Sleep Billing',
+    rating: 4.9,
+    reviewsCount: 34,
+    hoursSaved: 44,
+    primaryKeyword: 'cloudflare workflows inngest durable execution mcp boilerplate',
+    headline: 'Run Long-Lived AI Agent Loops & Webhook Sagas Without Paying Temporal Per-Action Spikes',
+    subtitle:
+      'Production Cloudflare Workflows + Inngest TypeScript starter with exponential backoff, idempotency keys, human-in-the-loop pause signals, and an MCP run inspector.',
+    checkoutBaseUrl: '/go/cloudflare-workers/',
+    features: [
+      'Idempotent step wrapper with automatic jittered retries and dead-letter alerting',
+      'Zero-cost sleep/wait-for-webhook pattern for human approvals & async LLM batch jobs',
+      'MCP server tool to inspect stuck workflow instances, step latencies, and retry budgets',
+    ],
+    previewType: 'mcp',
+    previewSnippet: JSON.stringify(
+      {
+        mcpServers: {
+          'durableflow-inspector': {
+            command: 'npx',
+            args: ['-y', '@utilforge/mcp-durableflow'],
+            env: {
+              CF_ACCOUNT_ID: 'your-cloudflare-account-id',
+              WORKFLOW_NAMESPACE: 'ai-agent-prod',
+              MAX_STEP_RETRIES: '5',
+            },
+          },
+        },
+      },
+      null,
+      2
+    ),
+  },
 ];

@@ -4285,6 +4285,160 @@ server: cloudflare`,
       },
     ],
   },
+  {
+    id: 'transactional-email-cost-calculator',
+    slug: 'transactional-email-cost-calculator',
+    name: 'Transactional Email API Cost Calculator (Resend vs. Postmark vs. AWS SES vs. SendGrid)',
+    shortName: 'Email API Cost Calculator',
+    category: 'DevOps & Cloud',
+    partnerSlug: 'cloudflare-workers',
+    engine: 'emailApiCostEngine',
+    primaryKeyword: 'resend vs postmark vs aws ses pricing calculator',
+    secondaryKeywords: [
+      'transactional email api cost estimator',
+      'postmark vs sendgrid monthly pricing calculator',
+      'aws ses vs resend dedicated ip cost',
+      'saas email deliverability infrastructure tco',
+    ],
+    estMonthlySearches: '96,000',
+    estRpmUsd: '$54 – $98',
+    competitionLevel: 'Low',
+    headline: 'Compare Transactional Email & Broadcast API Bills: Resend vs. Postmark vs. AWS SES vs. SendGrid',
+    subtitle:
+      'Model monthly transactional emails, marketing broadcast volume, dedicated IP add-ons, and outbound data transfer across AWS SES, Resend, Postmark, and SendGrid.',
+    metaDescription:
+      'Free transactional email pricing calculator comparing AWS SES, Resend, Postmark, and SendGrid. Estimate monthly volume tiers, dedicated IPs, and annual email infrastructure savings locally.',
+    badge: 'SaaS Messaging FinOps',
+    options: [
+      {
+        id: 'emailProfile',
+        label: 'Sending Workload Profile',
+        type: 'select',
+        value: 'transactional_plus_marketing',
+        choices: [
+          { value: 'transactional_only', label: 'Pure Transactional (OTP, Receipts, Webhooks)' },
+          { value: 'transactional_plus_marketing', label: 'Transactional + Product Broadcasts' },
+        ],
+      },
+      {
+        id: 'ipMode',
+        label: 'IP & Deliverability Tier',
+        type: 'select',
+        value: 'shared_ip',
+        choices: [
+          { value: 'shared_ip', label: 'Managed Shared Reputation Pool' },
+          { value: 'dedicated_ip', label: 'Dedicated Sending IP (+Add-On Fee)' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        monthlyTransactionalEmails: 250000,
+        monthlyBroadcastEmails: 100000,
+        avgEmailPayloadKb: 45,
+        dedicatedIpCount: 1,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Select Pure Transactional or Transactional + Product Broadcasts as your SaaS email workload.',
+      'Choose Managed Shared IP Pool or Dedicated Sending IP for custom sender reputation isolation.',
+      'Enter monthly transactional volume, broadcast emails, average payload size (KB), and dedicated IP count.',
+      'Compare base tier plans, overage rates, dedicated IP fees, and annual savings across AWS SES, Resend, Postmark, and SendGrid.',
+    ],
+    faqs: [
+      {
+        q: 'Why is AWS SES 5×–12× cheaper per email than Postmark, Resend, or SendGrid?',
+        a: 'AWS SES charges a flat $0.10 per 1,000 emails plus $0.12/GB of attachment/MIME transfer, whereas developer-DX email APIs (Resend, Postmark, SendGrid) bundle bounce analytics, React Email rendering, DKIM rotation, and support into tiered SaaS plans ($15–$200+/mo).',
+      },
+      {
+        q: 'When is a dedicated IP worth paying for on transactional email?',
+        a: 'Once your SaaS sends over 150,000–250,000 consistent emails per month, a dedicated IP ($15–$30/mo on SES/SendGrid/Resend) isolates your sender reputation from noisy neighbors—below 50K/month, warmed shared pools typically deliver higher inbox placement.',
+      },
+      {
+        q: 'How can teams combine AWS SES pricing with modern developer experience?',
+        a: 'Many engineering teams use Resend or Postmark for critical auth/OTP emails where sub-second delivery and logs matter, while routing bulk digests and marketing campaigns through AWS SES + Cloudflare Workers bounce webhooks.',
+      },
+    ],
+  },
+  {
+    id: 'background-job-durable-workflow-cost-calculator',
+    slug: 'background-job-durable-workflow-cost-calculator',
+    name: 'Durable Execution & Background Job Cost Calculator (Temporal Cloud vs. Inngest vs. Trigger.dev vs. Cloudflare Workflows)',
+    shortName: 'Temporal vs Inngest Calc',
+    category: 'DevOps & Cloud',
+    partnerSlug: 'cloudflare-workers',
+    engine: 'durableWorkflowCostEngine',
+    primaryKeyword: 'temporal cloud vs inngest vs trigger dev pricing calculator',
+    secondaryKeywords: [
+      'durable execution workflow cost estimator',
+      'cloudflare workflows vs temporal cloud pricing',
+      'inngest step executions monthly cost calculator',
+      'ai agent background job queue pricing',
+    ],
+    estMonthlySearches: '72,000',
+    estRpmUsd: '$60 – $112',
+    competitionLevel: 'Low',
+    headline: 'Compare Durable Execution & AI Agent Workflow Costs: Temporal Cloud vs. Inngest vs. Trigger.dev vs. Cloudflare Workflows',
+    subtitle:
+      'Model monthly workflow runs, average durable steps/actions per run, compute execution seconds, and active state storage across Cloudflare Workflows, Trigger.dev, Inngest, and Temporal Cloud.',
+    metaDescription:
+      'Free Temporal Cloud vs Inngest vs Trigger.dev vs Cloudflare Workflows cost calculator. Estimate step-action billing, compute seconds, and annual orchestration savings locally.',
+    badge: 'Workflow & Agent FinOps',
+    options: [
+      {
+        id: 'executionPattern',
+        label: 'Orchestration Workload',
+        type: 'select',
+        value: 'ai_agent_steps',
+        choices: [
+          { value: 'ai_agent_steps', label: 'AI Agent & LLM Tool Loops (Long-Wait Retries)' },
+          { value: 'etl_webhooks', label: 'High-Throughput Webhook & ETL Fan-Out' },
+        ],
+      },
+      {
+        id: 'concurrencyTier',
+        label: 'Concurrency & SLA Tier',
+        type: 'select',
+        value: 'production',
+        choices: [
+          { value: 'starter', label: 'Growth / Standard Concurrency' },
+          { value: 'production', label: 'Production High-Concurrency + Long Retention' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        monthlyWorkflowRuns: 400000,
+        avgStepsPerRun: 8,
+        avgComputeSecPerRun: 3.5,
+        retainedStateGb: 15,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Choose AI Agent & LLM Tool Loops (long-wait sleeps) or High-Throughput Webhook/ETL Fan-Out.',
+      'Select Growth Standard Concurrency or Production High-Concurrency SLA.',
+      'Enter monthly workflow runs, average durable steps/actions per run, active compute seconds, and retained state GB.',
+      'Compare step-execution fees, CPU-second billing, and annual orchestration TCO across Cloudflare Workflows, Trigger.dev, Inngest, and Temporal Cloud.',
+    ],
+    faqs: [
+      {
+        q: 'Why do durable execution bills grow much faster than raw request counts?',
+        a: 'Durable engines charge per state transition or step ("action" in Temporal, "step.run" in Inngest). A single AI agent run with 12 tool-call steps and 3 retries generates 15+ billable actions—multiplying base run volume by 10×–20×.',
+      },
+      {
+        q: 'How does Cloudflare Workflows pricing differ from Temporal Cloud and Inngest?',
+        a: 'Cloudflare Workflows charges standard Workers CPU-time ($0.02/million CPU-ms) plus storage ($0.20/GB-mo) with zero per-sleep charges while waiting on external LLM APIs or human approvals—dramatically lowering idle wait costs.',
+      },
+      {
+        q: 'When should teams pick Temporal Cloud vs. Inngest or Trigger.dev?',
+        a: 'Temporal Cloud excels for polyglot Go/Java/Python microservices needing strict multi-region replay guarantees ($25/M actions). Inngest and Trigger.dev optimize TypeScript/Next.js developer ergonomics and zero-cluster setup.',
+      },
+    ],
+  },
 ];
 
 

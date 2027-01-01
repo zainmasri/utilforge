@@ -1,9 +1,9 @@
 {
   "bundleName": "UtilForge Pro MCP, SaaS Boilerplate & FinOps Blueprint Pack",
-  "generatedAt": "2026-12-31T05:42:39.372Z",
-  "toolsCount": 64,
-  "compareCount": 499,
-  "marketplaceCount": 37,
+  "generatedAt": "2027-01-01T06:57:50.701Z",
+  "toolsCount": 66,
+  "compareCount": 538,
+  "marketplaceCount": 39,
   "repositoryUrl": "https://github.com/zainmasri/utilforge",
   "supportEmail": "zainmasri123@gmail.com",
   "items": [
@@ -463,6 +463,30 @@
         "MCP agent tool to benchmark query scan latency and disk compression ratios before cutover"
       ],
       "blueprint": "{\n  \"mcpServers\": {\n    \"clickhouse-log-migrator\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-clickhouse-migrator\"\n      ],\n      \"env\": {\n        \"ELASTIC_URL\": \"https://readonly@es-prod.internal:9200\",\n        \"CLICKHOUSE_URL\": \"https://clickhouse.internal:8443\",\n        \"CODEC_DEFAULT\": \"ZSTD(3)\"\n      }\n    }\n  }\n}"
+    },
+    {
+      "slug": "transactional-email-deliverability-kit",
+      "name": "MailShield Transactional Email Kit — Resend + AWS SES Failover, DKIM & Bounce Router",
+      "category": "SaaS Boilerplates",
+      "stack": "TypeScript • AWS SES • Resend • Cloudflare Workers",
+      "features": [
+        "Automatic provider routing: priority OTP/auth via Resend/Postmark + bulk digests via $0.10/1K AWS SES",
+        "Signed SNS & Resend webhook verifier that auto-suppresses hard bounces & complaints",
+        "Pre-built Terraform DNS module for SPF, 2048-bit DKIM, and strict DMARC reporting"
+      ],
+      "blueprint": "{\n  \"emailRouter\": {\n    \"priorityOtpProvider\": \"resend\",\n    \"bulkDigestProvider\": \"aws-ses\",\n    \"bounceSuppressionStore\": \"cloudflare-kv\",\n    \"estimatedSavingsPct\": 78\n  }\n}"
+    },
+    {
+      "slug": "durable-workflow-orchestrator-mcp",
+      "name": "DurableFlow MCP & Worker Kit — Cloudflare Workflows + Inngest Idempotent Agent Orchestrator",
+      "category": "MCP Servers & Agent Skills",
+      "stack": "TypeScript • Cloudflare Workflows • Inngest • MCP",
+      "features": [
+        "Idempotent step wrapper with automatic jittered retries and dead-letter alerting",
+        "Zero-cost sleep/wait-for-webhook pattern for human approvals & async LLM batch jobs",
+        "MCP server tool to inspect stuck workflow instances, step latencies, and retry budgets"
+      ],
+      "blueprint": "{\n  \"mcpServers\": {\n    \"durableflow-inspector\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-durableflow\"\n      ],\n      \"env\": {\n        \"CF_ACCOUNT_ID\": \"your-cloudflare-account-id\",\n        \"WORKFLOW_NAMESPACE\": \"ai-agent-prod\",\n        \"MAX_STEP_RETRIES\": \"5\"\n      }\n    }\n  }\n}"
     }
   ]
 }

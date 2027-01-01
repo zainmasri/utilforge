@@ -2,6 +2,17 @@
 
 All daily programmatic SEO expansions, high-CPM tool additions, affiliate redirect activations, and revenue optimizations are logged below.
 
+## 2027-01-01 — 658-Page Expansion + Transactional Email & Durable Workflow FinOps Calculators + Checkout Recovery
+- **Total Static Pages Compiled**: **658 HTML Pages** (`3 Hubs + 66 Client-Side Tools + 538 X-vs-Y Calculators + 39 Marketplace Listings + 9 /go/ Affiliate Routers + 5 Legal Pages`)
+- **2 New High-CPM Client-Side Utility Tools Added ($54–$112 AdSense RPM Tier)**:
+  1. `/transactional-email-cost-calculator/` — Transactional Email API Cost Calculator (Resend vs. Postmark vs. AWS SES vs. SendGrid) (`$54–$98 RPM`, 96K est. monthly searches, routes to `cloudflare-workers`)
+  2. `/background-job-durable-workflow-cost-calculator/` — Durable Execution & Background Job Cost Calculator (Temporal Cloud vs. Inngest vs. Trigger.dev vs. Cloudflare Workflows) (`$60–$112 RPM`, 72K est. monthly searches, routes to `cloudflare-workers`)
+- **39 New X-vs-Y Comparison Calculators + 2 New Marketplace Listings**:
+  - Added `Claude Opus 4` and `Temporal Cloud` to `src/registry/matrix.js` (`499 -> 538` comparison pages).
+  - Added `MailShield Email Failover Kit` and `DurableFlow Workflows MCP` to `src/registry/marketplace.js` (`37 -> 39` marketplace listings).
+- **Conversion & Checkout Optimization**:
+  - Preserved live PayPal Standard Checkout to `zainmasri123@gmail.com` and the `$19` Starter Blueprint tier, adding `cancel_return` recovery banners (`?checkout=cancelled`), buyer-protection trust cues in the checkout modal, and clean internal/external winner CTA targeting on X-vs-Y pages.
+
 ## 2026-12-31 — 615-Page Expansion + Auth & ClickHouse/OpenSearch FinOps Calculators + Sidebar & Marketplace Conversion Fixes
 - **Total Static Pages Compiled**: **615 HTML Pages** (`3 Hubs + 64 Client-Side Tools + 499 X-vs-Y Calculators + 37 Marketplace Listings + 9 /go/ Affiliate Routers + 5 Legal Pages`)
 - **2 New High-CPM Client-Side Utility Tools Added ($58–$118 AdSense RPM Tier)**:
