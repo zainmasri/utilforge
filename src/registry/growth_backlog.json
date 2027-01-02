@@ -1,6 +1,6 @@
 {
-  "version": "1.8.0",
-  "lastUpdated": "2027-01-01",
+  "version": "1.9.0",
+  "lastUpdated": "2027-01-02",
   "upcomingHighRpmTools": [
     {
       "id": "stripe-paypal-fee-calculator",
@@ -337,6 +337,30 @@
       "estRpmUsd": "$60 – $112",
       "status": "deployed",
       "deployedDate": "2027-01-01"
+    },
+    {
+      "id": "secrets-kms-vault-cost-calculator",
+      "slug": "secrets-kms-vault-cost-calculator",
+      "name": "Secrets Manager & KMS Cost Calculator (AWS Secrets Manager vs. HCP Vault vs. Doppler vs. Infisical)",
+      "shortName": "Secrets & KMS Cost Calc",
+      "category": "Security & Auth",
+      "engine": "kmsSecretsCostEngine",
+      "estMonthlySearches": "84,000",
+      "estRpmUsd": "$62 – $118",
+      "status": "deployed",
+      "deployedDate": "2027-01-02"
+    },
+    {
+      "id": "terraform-iac-cloud-cost-calculator",
+      "slug": "terraform-iac-cloud-cost-calculator",
+      "name": "Terraform Cloud (RUM) vs. Spacelift vs. Env0 vs. OpenTofu Self-Hosted Cost Calculator",
+      "shortName": "Terraform RUM Cost Calc",
+      "category": "DevOps & Cloud",
+      "engine": "iacPlatformCostEngine",
+      "estMonthlySearches": "91,000",
+      "estRpmUsd": "$66 – $124",
+      "status": "deployed",
+      "deployedDate": "2027-01-02"
     }
   ]
 }

@@ -7750,6 +7750,319 @@
         summary: `Cheapest: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs ${highest.name.split(' ')[0]} ($${highest.total.toFixed(2)}/mo) • Saves $${annualSavings.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr.`,
       };
     },
+
+    kmsSecretsCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { storedSecretsCount: isNaN(num) || num <= 0 ? 450 : num };
+      }
+
+      const topology = opts.secretTopology || 'microservices_fleet';
+      const compliance = opts.complianceTier || 'standard';
+
+      const secrets = Math.max(1, Number(data.storedSecretsCount ?? 450));
+      const apiRequestsM = Math.max(0.1, Number(data.monthlyApiRequestsMillion ?? 25));
+      const kmsKeys = Math.max(0, Number(data.kmsCustomerKeys ?? 12));
+      const seats = Math.max(1, Number(data.teamSeats ?? 15));
+
+      const effectiveApiCallsM = topology === 'microservices_fleet' ? apiRequestsM : apiRequestsM * 0.25;
+      const enterpriseCompliance = compliance === 'enterprise_audit_sso';
+
+      const awsSecretStorage = secrets * 0.4;
+      const awsApiCalls = (effectiveApiCallsM * 1000000 / 10000) * 0.05;
+      const awsKmsCost = kmsKeys * 1.0 + (effectiveApiCallsM * 1000000 / 10000) * 0.03;
+      const awsTotal = awsSecretStorage + awsApiCalls + awsKmsCost;
+
+      const infisicalBase = enterpriseCompliance ? seats * 18 : Math.max(0, seats - 5) * 8;
+      const infisicalExtra = Math.max(0, secrets - 250) * 0.02 + kmsKeys * 0.5;
+      const infisicalTotal = infisicalBase + infisicalExtra;
+
+      const dopplerPerSeat = enterpriseCompliance ? 21 : 12;
+      const dopplerTotal = Math.max(0, seats - 5) * dopplerPerSeat + (enterpriseCompliance ? 150 : 0);
+
+      const hcpVaultCluster = enterpriseCompliance ? 540 : 365;
+      const hcpVaultTotal = hcpVaultCluster + Math.max(0, secrets - 250) * 0.15 + kmsKeys * 1.0;
+
+      const providers = [
+        {
+          id: 'infisical',
+          name: 'Infisical Cloud / Self-Hosted',
+          storageAndSeatsUsd: infisicalBase,
+          apiAndKmsUsd: infisicalExtra,
+          total: infisicalTotal,
+          badge: 'Developer-First + Open Source',
+        },
+        {
+          id: 'doppler',
+          name: 'Doppler Secrets Platform',
+          storageAndSeatsUsd: dopplerTotal,
+          apiAndKmsUsd: 0,
+          total: dopplerTotal,
+          badge: 'Zero Per-API-Call Billing',
+        },
+        {
+          id: 'aws_secrets_kms',
+          name: 'AWS Secrets Manager + KMS',
+          storageAndSeatsUsd: awsSecretStorage,
+          apiAndKmsUsd: awsApiCalls + awsKmsCost,
+          total: awsTotal,
+          badge: 'Native IAM / Per-Secret + API',
+        },
+        {
+          id: 'hcp_vault',
+          name: 'HashiCorp HCP Vault Dedicated',
+          storageAndSeatsUsd: hcpVaultCluster,
+          apiAndKmsUsd: hcpVaultTotal - hcpVaultCluster,
+          total: hcpVaultTotal,
+          badge: 'Dynamic Leases & PKI Cluster',
+        },
+      ].sort((a, b) => a.total - b.total);
+
+      const cheapest = providers[0];
+      const highest = providers[providers.length - 1];
+      const monthlySavings = Math.max(0, highest.total - cheapest.total);
+      const annualSavings = monthlySavings * 12;
+
+      const report = {
+        topology,
+        complianceTier: compliance,
+        workload: {
+          storedSecretsCount: secrets,
+          effectiveApiRequestsMillion: Number(effectiveApiCallsM.toFixed(2)),
+          kmsCustomerKeys: kmsKeys,
+          teamSeats: seats,
+        },
+        cheapestProvider: {
+          name: cheapest.name,
+          monthlyCostUsd: Number(cheapest.total.toFixed(2)),
+        },
+        annualSavingsVsHighestUsd: Number(annualSavings.toFixed(2)),
+        providers: providers.map((p) => ({
+          provider: p.name,
+          storageAndSeatFeeUsd: Number(p.storageAndSeatsUsd.toFixed(2)),
+          apiAndKmsFeeUsd: Number(p.apiAndKmsUsd.toFixed(2)),
+          totalMonthlyUsd: Number(p.total.toFixed(2)),
+          badge: p.badge,
+        })),
+      };
+
+      const extraHtml = `
+        <div style="margin-top:1.15rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.85rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">SECRETS &amp; KMS FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${secrets.toLocaleString()} Secrets • ${effectiveApiCallsM.toFixed(1)}M API Calls/mo • ${kmsKeys} CMKs</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">LOWEST SECRETS TCO</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">${escapeHtml(cheapest.name.split(' ')[0])} $${cheapest.total.toFixed(0)}/mo (Save $${annualSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr)</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">Secrets / KMS Platform</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Secrets / Seats / Cluster</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">API &amp; KMS Usage</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${providers
+                  .map(
+                    (p, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(p.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(p.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.storageAndSeatsUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.apiAndKmsUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${p.total.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Eliminate Per-Read Runtime Secret Charges at the Edge</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Bind encrypted secrets directly inside Cloudflare Workers with $0 per-invocation KMS or API lookup fees.</div>
+            </div>
+            <a href="/go/cloudflare-workers/" target="_blank" rel="noopener sponsored" data-affiliate-partner="Cloudflare Workers & Pages" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Deploy Zero-Fee Edge Secrets →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Cheapest: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs ${highest.name.split(' ')[0]} ($${highest.total.toFixed(2)}/mo) • Saves $${annualSavings.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr.`,
+      };
+    },
+
+    iacPlatformCostEngine(input, opts) {
+      let data = {};
+      try {
+        data = JSON.parse(input);
+      } catch (_e) {
+        const num = parseFloat(String(input).replace(/[^0-9.]/g, ''));
+        data = { managedResourcesCount: isNaN(num) || num <= 0 ? 4500 : num };
+      }
+
+      const scaleMode = opts.iacScaleMode || 'rum_saas_tier';
+      const driftMode = opts.driftDetectionMode || 'daily_drift';
+
+      const resources = Math.max(50, Number(data.managedResourcesCount ?? 4500));
+      const runners = Math.max(1, Number(data.activeConcurrentRunners ?? 6));
+      const seats = Math.max(1, Number(data.teamSeats ?? 20));
+      const runs = Math.max(50, Number(data.monthlyPlanApplyRuns ?? 1800));
+
+      const billableRum = Math.max(0, resources - 500);
+      const rumUsageFee = billableRum * 0.00014 * 730;
+      const hcpDriftAddon = driftMode === 'daily_drift' ? billableRum * 0.00008 * 730 : 0;
+      const hcpAgentFee = scaleMode === 'self_hosted_runners' ? Math.max(0, runners - 1) * 50 : 0;
+      const hcpTotal = rumUsageFee + hcpDriftAddon + hcpAgentFee;
+
+      const spaceliftBase = 250;
+      const spaceliftWorkers = Math.max(0, runners - 2) * 90;
+      const spaceliftDrift = driftMode === 'daily_drift' ? 75 : 0;
+      const spaceliftTotal = spaceliftBase + spaceliftWorkers + spaceliftDrift;
+
+      const env0Base = 199;
+      const env0Seats = Math.max(0, seats - 5) * 18;
+      const env0Runners = Math.max(0, runners - 2) * 75;
+      const env0Total = env0Base + env0Seats + env0Runners;
+
+      const openTofuRunnersUsd = Math.max(24, runners * 18);
+      const openTofuStateR2Usd = Math.max(0, (runs * 0.002) + 2);
+      const openTofuTotal = openTofuRunnersUsd + openTofuStateR2Usd;
+
+      const platforms = [
+        {
+          id: 'opentofu_self_hosted',
+          name: 'OpenTofu + Self-Hosted Runners (DO / GHA)',
+          platformFeeUsd: openTofuRunnersUsd,
+          rumOrRunnerFeeUsd: openTofuStateR2Usd,
+          total: openTofuTotal,
+          badge: 'Zero RUM / Zero Seat Markup',
+        },
+        {
+          id: 'spacelift',
+          name: 'Spacelift IaC Orchestrator',
+          platformFeeUsd: spaceliftBase + spaceliftDrift,
+          rumOrRunnerFeeUsd: spaceliftWorkers,
+          total: spaceliftTotal,
+          badge: 'Flat Worker-Based Pricing',
+        },
+        {
+          id: 'env0',
+          name: 'Env0 Infrastructure Automation',
+          platformFeeUsd: env0Base + env0Seats,
+          rumOrRunnerFeeUsd: env0Runners,
+          total: env0Total,
+          badge: 'Self-Service Templates + FinOps',
+        },
+        {
+          id: 'hcp_terraform',
+          name: 'HCP Terraform Cloud (RUM Pricing)',
+          platformFeeUsd: rumUsageFee + hcpDriftAddon,
+          rumOrRunnerFeeUsd: hcpAgentFee,
+          total: hcpTotal,
+          badge: '$0.00014/resource-hr (>500 RUM)',
+        },
+      ].sort((a, b) => a.total - b.total);
+
+      const cheapest = platforms[0];
+      const highest = platforms[platforms.length - 1];
+      const monthlySavings = Math.max(0, highest.total - cheapest.total);
+      const annualSavings = monthlySavings * 12;
+
+      const report = {
+        iacScaleMode: scaleMode,
+        driftDetectionMode: driftMode,
+        workload: {
+          managedResourcesCount: resources,
+          billableRumAboveFree500: billableRum,
+          activeConcurrentRunners: runners,
+          teamSeats: seats,
+          monthlyPlanApplyRuns: runs,
+        },
+        cheapestPlatform: {
+          name: cheapest.name,
+          monthlyCostUsd: Number(cheapest.total.toFixed(2)),
+        },
+        annualSavingsVsHighestUsd: Number(annualSavings.toFixed(2)),
+        platforms: platforms.map((p) => ({
+          platform: p.name,
+          baseOrRumFeeUsd: Number(p.platformFeeUsd.toFixed(2)),
+          runnerAndStateFeeUsd: Number(p.rumOrRunnerFeeUsd.toFixed(2)),
+          totalMonthlyUsd: Number(p.total.toFixed(2)),
+          badge: p.badge,
+        })),
+      };
+
+      const extraHtml = `
+        <div style="margin-top:1.15rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.85rem;">
+            <div>
+              <span class="tool-cat-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);font-weight:700;">IAC &amp; TERRAFORM RUM FINOPS</span>
+              <h3 style="margin:0.25rem 0 0 0;font-size:1.05rem;">${resources.toLocaleString()} Managed Resources • ${runners} Concurrent Runners • ${seats} Seats</h3>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem;color:var(--text-muted);display:block;">LOWEST IAC PLATFORM TCO</span>
+              <strong style="color:var(--accent-emerald);font-size:1.15rem;font-family:var(--font-mono);">${escapeHtml(cheapest.name.split(' ')[0])} $${cheapest.total.toFixed(0)}/mo (Save $${annualSavings.toLocaleString('en-US', { maximumFractionDigits: 0 })}/yr)</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.84rem;text-align:left;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-subtle);color:var(--text-secondary);font-size:0.75rem;text-transform:uppercase;">
+                  <th style="padding:0.6rem 0.75rem;">IaC Platform</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Base / RUM / Seats</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Runners / State</th>
+                  <th style="padding:0.6rem 0.75rem;text-align:right;">Total / Month</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${platforms
+                  .map(
+                    (p, idx) => `
+                  <tr style="border-bottom:1px solid var(--border-subtle);${idx === 0 ? 'background:rgba(16,185,129,0.06);font-weight:700;' : ''}">
+                    <td style="padding:0.6rem 0.75rem;">${escapeHtml(p.name)} <span class="tool-cat-tag" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(p.badge)}</span></td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.platformFeeUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);">$${p.rumOrRunnerFeeUsd.toFixed(2)}</td>
+                    <td style="padding:0.6rem 0.75rem;text-align:right;font-family:var(--font-mono);font-weight:700;${idx === 0 ? 'color:var(--accent-emerald);' : ''}">$${p.total.toFixed(2)}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:1.1rem;padding:0.9rem 1.15rem;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Host Ephemeral OpenTofu Runners on Predictable Cloud Nodes</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Eliminate per-resource RUM surcharges with DigitalOcean Droplets ($200 free credit) + Cloudflare R2 state storage.</div>
+            </div>
+            <a href="/go/digitalocean-cloud/" target="_blank" rel="noopener sponsored" data-affiliate-partner="DigitalOcean Cloud & Droplets" class="btn btn-primary" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+              Claim $200 Runner Credit →
+            </a>
+          </div>
+        </div>`;
+
+      return {
+        output: JSON.stringify(report, null, 2),
+        extraHtml,
+        downloadExt: 'json',
+        downloadMime: 'application/json',
+        summary: `Cheapest: ${cheapest.name} ($${cheapest.total.toFixed(2)}/mo) vs ${highest.name.split(' ')[0]} ($${highest.total.toFixed(2)}/mo) • Saves $${annualSavings.toLocaleString(undefined, { maximumFractionDigits: 0 })}/yr.`,
+      };
+    },
   };
 
   /* ========================================================================
@@ -8074,7 +8387,8 @@
         '&business=' + encodeURIComponent('zainmasri123@gmail.com') +
         '&item_name=' + encodeURIComponent(`UtilForge — Starter Blueprint Pack (${slug})`) +
         '&amount=19.00&currency_code=USD&no_shipping=1' +
-        '&return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=success');
+        '&return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=success') +
+        '&cancel_return=' + encodeURIComponent('https://getutilforge.com/marketplace/?checkout=cancelled');
 
       const toast = document.createElement('div');
       toast.id = 'uf-post-action-toast';
@@ -8086,7 +8400,7 @@
           <button type="button" id="uf-toast-close" aria-label="Close" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.9rem;line-height:1;">✕</button>
         </div>
         <div style="font-size:0.82rem;font-weight:700;color:var(--text-primary);line-height:1.35;">
-          Run this engine offline in your stack + unlock 35+ MCP &amp; FinOps blueprints
+          Run this engine offline in your stack + unlock 41+ MCP &amp; FinOps blueprints
         </div>
         <div style="font-size:0.74rem;color:var(--text-secondary);line-height:1.35;">
           Instant JSON bundle download + full Git source access for $19 one-time (Card or PayPal).
@@ -8158,6 +8472,7 @@
       fileInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        notifyInteractiveToolUse();
         currentOriginalBytes = file.size;
         const reader = new FileReader();
         reader.onload = (ev) => {

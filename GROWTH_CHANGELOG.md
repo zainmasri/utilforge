@@ -2,6 +2,20 @@
 
 All daily programmatic SEO expansions, high-CPM tool additions, affiliate redirect activations, and revenue optimizations are logged below.
 
+## 2027-01-02 — 703-Page Expansion + Secrets/KMS & Terraform RUM FinOps Calculators + Marketplace & Modal Conversion Fixes
+- **Total Static Pages Compiled**: **703 HTML Pages** (`3 Hubs + 68 Client-Side Tools + 579 X-vs-Y Calculators + 41 Marketplace Listings + 9 /go/ Affiliate Routers + 5 Legal Pages` — + `guides`)
+- **2 New High-CPM Client-Side Utility Tools Added ($62–$124 AdSense RPM Tier)**:
+  1. `/secrets-kms-vault-cost-calculator/` — Secrets Manager & KMS Cost Calculator (AWS Secrets Manager vs. HCP Vault vs. Doppler vs. Infisical) (`$62–$118 RPM`, 84K est. monthly searches, routes to `cloudflare-workers`)
+  2. `/terraform-iac-cloud-cost-calculator/` — Terraform Cloud (RUM) vs. Spacelift vs. Env0 vs. OpenTofu Self-Hosted Cost Calculator (`$66–$124 RPM`, 91K est. monthly searches, routes to `digitalocean-cloud`)
+- **41 New X-vs-Y Comparison Calculators + 2 New Marketplace Listings**:
+  - Added `OpenAI GPT-4.1 Mini` and `HCP Terraform Cloud (IaC)` to `src/registry/matrix.js` (`538 -> 579` comparison pages).
+  - Added `SecretGuard Secrets Sync MCP` and `OpenTofu Drift & FinOps Kit` to `src/registry/marketplace.js` (`39 -> 41` marketplace listings).
+- **Conversion & Checkout Optimization**:
+  - Preserved live PayPal Standard Checkout to `zainmasri123@gmail.com` and the `$19` Starter Blueprint tier.
+  - Streamlined `#global-checkout-modal` to separate the primary `$19` 1-click PayPal checkout from custom `$49–$249` team/sponsor tiers instead of duplicating two `$19` buttons.
+  - Clarified Marketplace hub value anchoring (`$19` All-Access Bundle vs. `$49–$249` individual kits) and updated card CTAs to `⚡ Get in $19 Pack`.
+  - Wired `notifyInteractiveToolUse()` on local image file uploads in `/image-compressor/` and added `cancel_return` recovery to the post-action toast PayPal link.
+
 ## 2027-01-01 — 658-Page Expansion + Transactional Email & Durable Workflow FinOps Calculators + Checkout Recovery
 - **Total Static Pages Compiled**: **658 HTML Pages** (`3 Hubs + 66 Client-Side Tools + 538 X-vs-Y Calculators + 39 Marketplace Listings + 9 /go/ Affiliate Routers + 5 Legal Pages`)
 - **2 New High-CPM Client-Side Utility Tools Added ($54–$112 AdSense RPM Tier)**:

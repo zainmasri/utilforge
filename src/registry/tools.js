@@ -4439,6 +4439,160 @@ server: cloudflare`,
       },
     ],
   },
+  {
+    id: 'secrets-kms-vault-cost-calculator',
+    slug: 'secrets-kms-vault-cost-calculator',
+    name: 'Secrets Manager & KMS Cost Calculator (AWS Secrets Manager vs. HCP Vault vs. Doppler vs. Infisical)',
+    shortName: 'Secrets & KMS Cost Calc',
+    category: 'Security & Auth',
+    partnerSlug: 'cloudflare-workers',
+    engine: 'kmsSecretsCostEngine',
+    primaryKeyword: 'aws secrets manager vs doppler vs hashicorp vault pricing calculator',
+    secondaryKeywords: [
+      'kms customer managed key monthly cost estimator',
+      'infisical vs doppler secrets management pricing',
+      'aws parameter store vs secrets manager cost',
+      'cloud secrets rotation api request tco',
+    ],
+    estMonthlySearches: '84,000',
+    estRpmUsd: '$62 – $118',
+    competitionLevel: 'Low',
+    headline: 'Compare Cloud Secrets Management & KMS Bills: AWS Secrets Manager vs. HCP Vault vs. Doppler vs. Infisical',
+    subtitle:
+      'Model stored secrets, monthly KMS encryption/decryption API calls, customer-managed keys (CMKs), and engineering seats across AWS Secrets Manager, HashiCorp HCP Vault, Doppler, and Infisical Cloud.',
+    metaDescription:
+      'Free AWS Secrets Manager, HCP Vault, Doppler, and Infisical pricing calculator. Estimate per-secret fees, KMS CMK charges, API request costs, and annual security savings locally.',
+    badge: 'Security & KMS FinOps',
+    options: [
+      {
+        id: 'secretTopology',
+        label: 'Runtime Fetch Architecture',
+        type: 'select',
+        value: 'microservices_fleet',
+        choices: [
+          { value: 'microservices_fleet', label: 'Kubernetes / Microservices Fleet (Frequent Polling)' },
+          { value: 'monolith_serverless', label: 'Serverless Cold-Start / CI Sync' },
+        ],
+      },
+      {
+        id: 'complianceTier',
+        label: 'Audit & SSO Compliance',
+        type: 'select',
+        value: 'standard',
+        choices: [
+          { value: 'standard', label: 'Standard Team Secrets + Rotation' },
+          { value: 'enterprise_audit_sso', label: 'SOC 2 Audit Logs + SAML SSO + RBAC' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        storedSecretsCount: 450,
+        monthlyApiRequestsMillion: 25,
+        kmsCustomerKeys: 12,
+        teamSeats: 15,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Select Kubernetes / Microservices Fleet or Serverless Cold-Start / CI Sync as your runtime fetch pattern.',
+      'Choose Standard Team Secrets or SOC 2 Audit Logs + SAML SSO compliance tier.',
+      'Enter total stored secrets across environments, monthly API calls (in millions), KMS CMKs, and engineering seats.',
+      'Compare monthly and annualized secrets management TCO across AWS Secrets Manager + KMS, Infisical, Doppler, and HashiCorp HCP Vault.',
+    ],
+    faqs: [
+      {
+        q: 'Why do AWS Secrets Manager bills spike in serverless and Kubernetes workloads?',
+        a: 'AWS charges $0.40 per secret per month plus $0.05 per 10,000 API calls. A microservice fleet or Lambda function that fetches secrets without an in-memory local cache or SSM Parameter Store fallback can generate tens of millions of API calls and hundreds of dollars in unexpected monthly charges.',
+      },
+      {
+        q: 'How does HashiCorp HCP Vault Dedicated compare to Doppler and Infisical?',
+        a: 'HCP Vault Dedicated starts around $0.50+/hr (~$365/mo for standard HA clusters) or $0.50/secret on HCP Vault Secrets, making it ideal for large enterprise PKI and dynamic database leases—whereas Doppler and Infisical bill primarily per developer seat with generous unlimited API syncs.',
+      },
+      {
+        q: 'When should teams pair Cloudflare Workers Secrets with KMS or Infisical?',
+        a: 'Edge workers and CI/CD pipelines can sync encrypted environment variables at deploy time via Doppler/Infisical while keeping runtime secret reads at $0 inside Cloudflare Workers environment bindings.',
+      },
+    ],
+  },
+  {
+    id: 'terraform-iac-cloud-cost-calculator',
+    slug: 'terraform-iac-cloud-cost-calculator',
+    name: 'Terraform Cloud (RUM) vs. Spacelift vs. Env0 vs. OpenTofu Self-Hosted Cost Calculator',
+    shortName: 'Terraform RUM Cost Calc',
+    category: 'DevOps & Cloud',
+    partnerSlug: 'digitalocean-cloud',
+    engine: 'iacPlatformCostEngine',
+    primaryKeyword: 'terraform cloud rum pricing calculator vs spacelift env0 opentofu',
+    secondaryKeywords: [
+      'hcp terraform resources under management cost estimator',
+      'spacelift vs env0 vs terraform cloud pricing',
+      'opentofu self hosted github actions ci runner cost',
+      'iac drift detection monthly platform bill',
+    ],
+    estMonthlySearches: '91,000',
+    estRpmUsd: '$66 – $124',
+    competitionLevel: 'Low',
+    headline: 'Compare IaC Platform Bills: HCP Terraform (RUM) vs. Spacelift vs. Env0 vs. OpenTofu Self-Hosted',
+    subtitle:
+      'Model Terraform Resources Under Management (RUM), concurrent runner slots, daily drift detection runs, and platform team seats across HCP Terraform, Spacelift, Env0, and OpenTofu.',
+    metaDescription:
+      'Free Terraform Cloud RUM pricing calculator comparing HCP Terraform, Spacelift, Env0, and self-hosted OpenTofu runners. Estimate monthly resource-hour charges and annual IaC savings locally.',
+    badge: 'Platform Engineering FinOps',
+    options: [
+      {
+        id: 'iacScaleMode',
+        label: 'Execution & Runner Model',
+        type: 'select',
+        value: 'rum_saas_tier',
+        choices: [
+          { value: 'rum_saas_tier', label: 'Managed SaaS Control Plane + Concurrency' },
+          { value: 'self_hosted_runners', label: 'Private VPC Agents / Ephemeral Self-Hosted Runners' },
+        ],
+      },
+      {
+        id: 'driftDetectionMode',
+        label: 'Drift Detection & Policy Checks',
+        type: 'select',
+        value: 'daily_drift',
+        choices: [
+          { value: 'daily_drift', label: 'Continuous Daily Drift + OPA Policy Gates' },
+          { value: 'pr_only', label: 'PR Plan/Apply Workflows Only' },
+        ],
+      },
+    ],
+    sampleInput: JSON.stringify(
+      {
+        managedResourcesCount: 4500,
+        activeConcurrentRunners: 6,
+        teamSeats: 20,
+        monthlyPlanApplyRuns: 1800,
+      },
+      null,
+      2
+    ),
+    howToSteps: [
+      'Select Managed SaaS Control Plane or Private VPC / Self-Hosted Ephemeral Runners.',
+      'Choose Continuous Daily Drift + OPA Policy Gates or PR-only Plan/Apply workflows.',
+      'Enter total Terraform Resources Under Management (RUM), concurrent runner slots, team seats, and monthly plan/apply runs.',
+      'Compare HCP Terraform RUM billing, Spacelift, Env0, and self-hosted OpenTofu + DigitalOcean/GitHub runner TCO.',
+    ],
+    faqs: [
+      {
+        q: 'How does HCP Terraform Resources Under Management (RUM) pricing work?',
+        a: 'HCP Terraform bills $0.00014 per managed resource per hour (~$0.102/resource/month) after the first 500 free resources—plus tier upgrades for drift detection, private agents, and team RBAC. At 5,000+ resources (including individual IAM policies and DNS records), RUM fees quickly exceed $400–$1,500+/mo.',
+      },
+      {
+        q: 'Why do teams migrate from Terraform Cloud RUM to Spacelift, Env0, or OpenTofu?',
+        a: 'Spacelift and Env0 price primarily by concurrent workers and active deployers rather than taxing every individual AWS/Cloudflare resource block in state, while OpenTofu on self-hosted runners eliminates SaaS seat and RUM markups altogether.',
+      },
+      {
+        q: 'What counts as a billable resource in Terraform RUM?',
+        a: 'Every resource instance in Terraform state (including lightweight aws_route53_record, aws_iam_role_policy_attachment, or kubernetes_config_map entries) counts toward RUM—not just VMs or databases.',
+      },
+    ],
+  },
 ];
 
 

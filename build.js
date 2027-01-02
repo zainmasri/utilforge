@@ -304,22 +304,22 @@ function renderFooter(depth = 0) {
 
       <form id="global-checkout-form" style="display:flex;flex-direction:column;gap:0.75rem;">
         <div>
-          <label for="global-checkout-pkg" style="display:block;font-size:0.76rem;font-weight:700;margin-bottom:0.25rem;">Select Package or Sponsorship Tier</label>
+          <label for="global-checkout-pkg" style="display:block;font-size:0.76rem;font-weight:700;margin-bottom:0.25rem;">Custom Team License, Factory Source, or Sponsor Slot</label>
           <select id="global-checkout-pkg" class="control-select" style="width:100%;">
-            <option value="Starter MCP & FinOps Config Pack ($19 One-Time)">⚡ Starter MCP &amp; FinOps Config Pack ($19 One-Time)</option>
             <option value="Featured Marketplace Pin + Partner Slot ($49 One-Time)">Featured Marketplace Listing Pin ($49 One-Time)</option>
             <option value="Sitewide Leaderboard / Sticky Sidebar Sponsor Slot ($99/mo)">Sitewide Leaderboard / Sticky Sidebar Sponsor Slot ($99/mo)</option>
             <option value="Full UtilForge ${totalPages}-Page Factory + ${TOOLS.length} Engines Source Code ($149 Lifetime)">Full UtilForge ${totalPages}-Page Factory Source Code ($149 Lifetime)</option>
             <option value="All ${MARKETPLACE_ITEMS.length} SaaS Boilerplates, MCP Servers & n8n Workflows Bundle ($249)">All ${MARKETPLACE_ITEMS.length} Boilerplates, MCP Servers &amp; Workflows Bundle ($249)</option>
+            <option value="Starter MCP & FinOps Config Pack ($19 One-Time)">⚡ Starter MCP &amp; FinOps Config Pack ($19 One-Time)</option>
           </select>
         </div>
-        <a href="${escapeHtml(buildDirectPayPalUrl('Starter MCP & FinOps Config Pack ($19)', 19))}"
+        <a href="${escapeHtml(buildDirectPayPalUrl('Featured Marketplace Pin + Partner Slot ($49 One-Time)', 49))}"
            target="_blank" rel="noopener"
-           data-affiliate-partner="PayPal Checkout: Modal Tier ($19)"
+           data-affiliate-partner="PayPal Checkout: Modal Tier ($49)"
            class="btn btn-secondary"
            id="btn-modal-tier-paypal"
            style="display:block;text-align:center;width:100%;padding:0.55rem 0.85rem;font-size:0.82rem;font-weight:700;border-color:rgba(16,185,129,0.45);color:var(--accent-emerald);">
-          💳 Pay Selected Tier via PayPal / Card ($19) →
+          💳 Pay Selected Tier via PayPal / Card ($49) →
         </a>
         <div style="text-align:center;font-size:0.69rem;color:var(--text-muted);font-family:var(--font-mono);">
           ✓ PayPal Buyer Protection • ✓ Instant JSON &amp; Repo Delivery • ✓ 14-Day Refund
@@ -1598,11 +1598,11 @@ function buildMarketplaceHubHtml() {
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
         <div>
           <span class="trust-chip" style="color:var(--accent-emerald);background:var(--accent-emerald-soft);font-weight:700;border:1px solid rgba(16,185,129,0.3);">
-            ⚡ INSTANT 1-CLICK CHECKOUT • $19 STARTER BLUEPRINT PACK
+            ⚡ ALL-ACCESS BUNDLE • $19 ONE-TIME (SAVE 90% VS. INDIVIDUAL KITS)
           </span>
           <h2 style="margin:0.4rem 0 0.25rem 0;font-size:1.22rem;">Unlock All ${MARKETPLACE_ITEMS.length} MCP Configs, n8n JSONs &amp; ${TOOLS.length} Standalone Engines</h2>
           <p style="font-size:0.86rem;color:var(--text-secondary);margin:0;max-width:720px;">
-            Skip individual licensing—get the complete Starter Blueprint Bundle with production MCP configs, FinOps scripts, and commercial rights in one instant checkout.
+            Individual kits list at $49–$249—or grab the entire <strong>${MARKETPLACE_ITEMS.length}-Blueprint Starter Bundle</strong> with production MCP configs, FinOps scripts, and commercial rights for <strong>$19 one-time</strong>.
           </p>
         </div>
         <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
@@ -1689,8 +1689,9 @@ function buildMarketplaceHubHtml() {
                    data-affiliate-partner="PayPal Checkout: ${escapeHtml(item.shortName)} Card ($19)"
                    class="btn btn-primary"
                    id="mkt-buy19-${item.slug}"
+                   title="Get ${escapeHtml(item.shortName)} + all ${MARKETPLACE_ITEMS.length} blueprints in the $19 Starter Pack"
                    style="padding:0.5rem 0.8rem;font-size:0.8rem;font-weight:700;background:var(--accent-emerald);border-color:var(--accent-emerald);">
-                  💳 $19 Starter
+                  ⚡ Get in $19 Pack
                 </a>
               </div>
             </div>
@@ -2443,13 +2444,26 @@ const LEGAL_PAGES = [
       <div class="changelog-timeline">
         <div class="changelog-release">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;flex-wrap:wrap;gap:0.5rem;">
-            <span class="release-badge" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);">v1.8 • LATEST RELEASE</span>
-            <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">January 1, 2027</span>
+            <span class="release-badge" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);">v1.9 • LATEST RELEASE</span>
+            <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">January 2, 2027</span>
           </div>
           <h2 style="font-size:1.15rem;margin-top:0.2rem;margin-bottom:0.6rem;color:var(--text-primary);border:none;padding:0;">${TOOLS.length} Client-Side Utilities, ${COMPARE_Pairs.length} Comparison Calculators &amp; ${MARKETPLACE_ITEMS.length} Blueprints</h2>
           <ul style="padding-left:1.25rem;display:flex;flex-direction:column;gap:0.35rem;font-size:0.9rem;">
-            <li>Expanded FinOps suite to ${TOOLS.length} offline browser engines including Transactional Email API (Resend vs. Postmark vs. AWS SES vs. SendGrid) and Durable Execution Workflow (Temporal Cloud vs. Inngest vs. Trigger.dev vs. Cloudflare Workflows) calculators.</li>
-            <li>Added Claude Opus 4 and Temporal Cloud to the interactive X-vs-Y comparison matrix (${COMPARE_Pairs.length} total calculators) plus MailShield &amp; DurableFlow commercial kits (${MARKETPLACE_ITEMS.length} marketplace listings).</li>
+            <li>Added Secrets Manager &amp; KMS Cost Calculator (AWS Secrets Manager vs. HCP Vault vs. Doppler vs. Infisical) and Terraform Cloud RUM vs. Spacelift vs. Env0 vs. OpenTofu Cost Calculator (${TOOLS.length} total offline engines).</li>
+            <li>Added OpenAI GPT-4.1 Mini and HCP Terraform Cloud to the interactive X-vs-Y matrix (${COMPARE_Pairs.length} total calculators) plus SecretGuard MCP &amp; OpenTofu Drift Runner kits (${MARKETPLACE_ITEMS.length} marketplace listings).</li>
+            <li>Streamlined global checkout modal hierarchy, clarified $19 All-Access Starter Bundle savings on Marketplace cards, and added full post-action checkout recovery.</li>
+          </ul>
+        </div>
+
+        <div class="changelog-release">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;flex-wrap:wrap;gap:0.5rem;">
+            <span class="release-badge">v1.8</span>
+            <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">January 1, 2027</span>
+          </div>
+          <h2 style="font-size:1.15rem;margin-top:0.2rem;margin-bottom:0.6rem;color:var(--text-primary);border:none;padding:0;">66 Client-Side Utilities, 538 Comparison Calculators &amp; 39 Blueprints</h2>
+          <ul style="padding-left:1.25rem;display:flex;flex-direction:column;gap:0.35rem;font-size:0.9rem;">
+            <li>Expanded FinOps suite with Transactional Email API (Resend vs. Postmark vs. AWS SES vs. SendGrid) and Durable Execution Workflow (Temporal Cloud vs. Inngest vs. Trigger.dev vs. Cloudflare Workflows) calculators.</li>
+            <li>Added Claude Opus 4 and Temporal Cloud to the interactive X-vs-Y comparison matrix plus MailShield &amp; DurableFlow commercial kits.</li>
             <li>Upgraded PayPal Standard Checkout recovery, Guest Card fulfillment, and post-execution offline export flows.</li>
           </ul>
         </div>

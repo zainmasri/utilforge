@@ -4,7 +4,7 @@
     <title>UtilForge — Developer Utilities, Cloud Cost Calculators &amp; MCP Marketplace</title>
     <link>https://getutilforge.com/</link>
     <description>Zero-Server Client-Side Data &amp; File Utilities</description>
-    <lastBuildDate>Fri, 01 Jan 2027 06:57:51 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 07:03:29 GMT</lastBuildDate>
     <item>
       <title>JSON ↔ CSV Converter &amp; Nested Flattener</title>
       <link>https://getutilforge.com/json-to-csv/</link>
@@ -402,6 +402,18 @@
       <description>Free Temporal Cloud vs Inngest vs Trigger.dev vs Cloudflare Workflows cost calculator. Estimate step-action billing, compute seconds, and annual orchestration savings locally.</description>
     </item>
     <item>
+      <title>Secrets Manager &amp; KMS Cost Calculator (AWS Secrets Manager vs. HCP Vault vs. Doppler vs. Infisical)</title>
+      <link>https://getutilforge.com/secrets-kms-vault-cost-calculator/</link>
+      <guid>https://getutilforge.com/secrets-kms-vault-cost-calculator/</guid>
+      <description>Free AWS Secrets Manager, HCP Vault, Doppler, and Infisical pricing calculator. Estimate per-secret fees, KMS CMK charges, API request costs, and annual security savings locally.</description>
+    </item>
+    <item>
+      <title>Terraform Cloud (RUM) vs. Spacelift vs. Env0 vs. OpenTofu Self-Hosted Cost Calculator</title>
+      <link>https://getutilforge.com/terraform-iac-cloud-cost-calculator/</link>
+      <guid>https://getutilforge.com/terraform-iac-cloud-cost-calculator/</guid>
+      <description>Free Terraform Cloud RUM pricing calculator comparing HCP Terraform, Spacelift, Env0, and self-hosted OpenTofu runners. Estimate monthly resource-hour charges and annual IaC savings locally.</description>
+    </item>
+    <item>
       <title>ShipStack Pro — Next.js 15 + Stripe + Supabase AI SaaS Boilerplate ($199 Lifetime)</title>
       <link>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</link>
       <guid>https://getutilforge.com/marketplace/shipfast-nextjs-saas/</guid>
@@ -634,6 +646,18 @@
       <link>https://getutilforge.com/marketplace/durable-workflow-orchestrator-mcp/</link>
       <guid>https://getutilforge.com/marketplace/durable-workflow-orchestrator-mcp/</guid>
       <description>Production Cloudflare Workflows + Inngest TypeScript starter with exponential backoff, idempotency keys, human-in-the-loop pause signals, and an MCP run inspector.</description>
+    </item>
+    <item>
+      <title>SecretGuard MCP &amp; KMS Kit — Doppler, Infisical &amp; AWS Secrets Cache Sync ($49 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/zero-trust-secrets-vault-sync-mcp/</link>
+      <guid>https://getutilforge.com/marketplace/zero-trust-secrets-vault-sync-mcp/</guid>
+      <description>Production TypeScript secrets-caching middleware, .env drift auditor, and MCP server that syncs AWS KMS / Infisical / Doppler into Cloudflare Workers bindings.</description>
+    </item>
+    <item>
+      <title>OpenTofu Drift &amp; FinOps Runner Kit — Self-Hosted Ephemeral IaC + PR Cost Gate ($59 One-Time)</title>
+      <link>https://getutilforge.com/marketplace/opentofu-drift-finops-runner-kit/</link>
+      <guid>https://getutilforge.com/marketplace/opentofu-drift-finops-runner-kit/</guid>
+      <description>Drop-in OpenTofu state-locking backend on S3/R2, scheduled Slack drift-detection workflows, and automated PR FinOps cost-delta comments with zero RUM fees.</description>
     </item>
   </channel>
 </rss>

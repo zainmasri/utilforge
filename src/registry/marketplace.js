@@ -1610,4 +1610,89 @@ export const MARKETPLACE_ITEMS = [
       2
     ),
   },
+  {
+    id: 'zero-trust-secrets-vault-sync-mcp',
+    slug: 'zero-trust-secrets-vault-sync-mcp',
+    name: 'SecretGuard MCP & KMS Kit — Doppler, Infisical & AWS Secrets Cache Sync',
+    shortName: 'SecretGuard Secrets Sync MCP',
+    category: 'MCP Servers & Agent Skills',
+    stack: 'TypeScript • AWS KMS • Infisical • Doppler • MCP',
+    priceUsd: 49,
+    priceLabel: '$49 One-Time',
+    affiliateCommissionPct: 45,
+    estPayoutPerSaleUsd: 22.05,
+    isSponsored: true,
+    sponsoredBadge: 'SECURITY FINOPS • Cut Secrets Bills 80%',
+    rating: 4.9,
+    reviewsCount: 29,
+    hoursSaved: 42,
+    primaryKeyword: 'aws secrets manager cache doppler infisical sync mcp boilerplate',
+    headline: 'Eliminate Runaway AWS Secrets Manager API Bills & Automate Zero-Trust Rotation',
+    subtitle:
+      'Production TypeScript secrets-caching middleware, .env drift auditor, and MCP server that syncs AWS KMS / Infisical / Doppler into Cloudflare Workers bindings.',
+    checkoutBaseUrl: '/go/cloudflare-workers/',
+    features: [
+      'In-memory TTL + ETag secrets cache cutting AWS Secrets Manager GetSecretValue calls by 95%',
+      'Automated .env schema & secret-entropy drift scanner for CI/CD pull requests',
+      'MCP server tool for AI coding agents to inspect masked env keys without exposing plaintext secrets',
+    ],
+    previewType: 'mcp',
+    previewSnippet: JSON.stringify(
+      {
+        mcpServers: {
+          'secretguard-audit': {
+            command: 'npx',
+            args: ['-y', '@utilforge/mcp-secretguard'],
+            env: {
+              SECRET_PROVIDER: 'infisical',
+              MASK_PLAINTEXT: 'true',
+              CACHE_TTL_SECONDS: '300',
+            },
+          },
+        },
+      },
+      null,
+      2
+    ),
+  },
+  {
+    id: 'opentofu-drift-finops-runner-kit',
+    slug: 'opentofu-drift-finops-runner-kit',
+    name: 'OpenTofu Drift & FinOps Runner Kit — Self-Hosted Ephemeral IaC + PR Cost Gate',
+    shortName: 'OpenTofu Drift & FinOps Kit',
+    category: 'SaaS Boilerplates',
+    stack: 'OpenTofu • GitHub Actions • OPA • DigitalOcean • TypeScript',
+    priceUsd: 59,
+    priceLabel: '$59 One-Time',
+    affiliateCommissionPct: 40,
+    estPayoutPerSaleUsd: 23.6,
+    isSponsored: true,
+    sponsoredBadge: 'PLATFORM ENG • Zero RUM Fees',
+    rating: 4.9,
+    reviewsCount: 31,
+    hoursSaved: 56,
+    primaryKeyword: 'opentofu self hosted runner drift detection infracost boilerplate',
+    headline: 'Replace Per-Resource Terraform Cloud RUM Bills with Ephemeral OpenTofu Runners',
+    subtitle:
+      'Drop-in OpenTofu state-locking backend on S3/R2, scheduled Slack drift-detection workflows, and automated PR FinOps cost-delta comments with zero RUM fees.',
+    checkoutBaseUrl: '/go/digitalocean-cloud/',
+    features: [
+      'Self-hosted ephemeral OpenTofu runner templates for DigitalOcean Droplets & GitHub Actions',
+      'Nightly scheduled drift detector with Slack webhook diffs and auto-generated remediation PRs',
+      'OPA Conftest security & budget policy pack blocking unapproved NAT Gateways or oversized GPUs',
+    ],
+    previewType: 'boilerplate',
+    previewSnippet: JSON.stringify(
+      {
+        opentofuRunner: {
+          stateBackend: 's3-compatible-r2',
+          driftScheduleCron: '0 6 * * *',
+          maxMonthlyDeltaUsd: 250,
+          opaPolicyGate: 'strict',
+        },
+      },
+      null,
+      2
+    ),
+  },
 ];

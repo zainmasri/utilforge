@@ -1,9 +1,9 @@
 {
   "bundleName": "UtilForge Pro MCP, SaaS Boilerplate & FinOps Blueprint Pack",
-  "generatedAt": "2027-01-01T06:57:50.701Z",
-  "toolsCount": 66,
-  "compareCount": 538,
-  "marketplaceCount": 39,
+  "generatedAt": "2027-01-02T07:03:29.247Z",
+  "toolsCount": 68,
+  "compareCount": 579,
+  "marketplaceCount": 41,
   "repositoryUrl": "https://github.com/zainmasri/utilforge",
   "supportEmail": "zainmasri123@gmail.com",
   "items": [
@@ -487,6 +487,30 @@
         "MCP server tool to inspect stuck workflow instances, step latencies, and retry budgets"
       ],
       "blueprint": "{\n  \"mcpServers\": {\n    \"durableflow-inspector\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-durableflow\"\n      ],\n      \"env\": {\n        \"CF_ACCOUNT_ID\": \"your-cloudflare-account-id\",\n        \"WORKFLOW_NAMESPACE\": \"ai-agent-prod\",\n        \"MAX_STEP_RETRIES\": \"5\"\n      }\n    }\n  }\n}"
+    },
+    {
+      "slug": "zero-trust-secrets-vault-sync-mcp",
+      "name": "SecretGuard MCP & KMS Kit — Doppler, Infisical & AWS Secrets Cache Sync",
+      "category": "MCP Servers & Agent Skills",
+      "stack": "TypeScript • AWS KMS • Infisical • Doppler • MCP",
+      "features": [
+        "In-memory TTL + ETag secrets cache cutting AWS Secrets Manager GetSecretValue calls by 95%",
+        "Automated .env schema & secret-entropy drift scanner for CI/CD pull requests",
+        "MCP server tool for AI coding agents to inspect masked env keys without exposing plaintext secrets"
+      ],
+      "blueprint": "{\n  \"mcpServers\": {\n    \"secretguard-audit\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@utilforge/mcp-secretguard\"\n      ],\n      \"env\": {\n        \"SECRET_PROVIDER\": \"infisical\",\n        \"MASK_PLAINTEXT\": \"true\",\n        \"CACHE_TTL_SECONDS\": \"300\"\n      }\n    }\n  }\n}"
+    },
+    {
+      "slug": "opentofu-drift-finops-runner-kit",
+      "name": "OpenTofu Drift & FinOps Runner Kit — Self-Hosted Ephemeral IaC + PR Cost Gate",
+      "category": "SaaS Boilerplates",
+      "stack": "OpenTofu • GitHub Actions • OPA • DigitalOcean • TypeScript",
+      "features": [
+        "Self-hosted ephemeral OpenTofu runner templates for DigitalOcean Droplets & GitHub Actions",
+        "Nightly scheduled drift detector with Slack webhook diffs and auto-generated remediation PRs",
+        "OPA Conftest security & budget policy pack blocking unapproved NAT Gateways or oversized GPUs"
+      ],
+      "blueprint": "{\n  \"opentofuRunner\": {\n    \"stateBackend\": \"s3-compatible-r2\",\n    \"driftScheduleCron\": \"0 6 * * *\",\n    \"maxMonthlyDeltaUsd\": 250,\n    \"opaPolicyGate\": \"strict\"\n  }\n}"
     }
   ]
 }
